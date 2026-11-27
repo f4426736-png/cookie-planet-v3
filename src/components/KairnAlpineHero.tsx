@@ -162,13 +162,13 @@ export const KairnAlpineHero: React.FC<KairnAlpineHeroProps> = ({
           className="kairn-anim-header w-full flex items-center justify-between z-30"
           style={{ minHeight: 'calc(44 * var(--k))' }}
         >
-          {/* Top Left: Angelica Shop Winter Apparel wordmark */}
+          {/* Top Left: Angelica Proyect Winter Apparel wordmark */}
           <div className="flex items-center gap-3 sm:gap-4">
             <span
               className="font-anybody-wide font-extrabold tracking-[0.06em] text-[20px] sm:text-[24px] md:text-[calc(26*var(--k))] cursor-pointer leading-none flex items-center gap-1.5"
             >
               <span className="text-[#44DAFD]">ANGELICA</span>
-              <span className="text-white">SHOP</span>
+              <span className="text-white">PROYECT</span>
               <span className="text-[10px] md:text-[calc(11*var(--k))] font-bold text-black bg-[#44DAFD] px-2 py-0.5 rounded-full ml-1 font-sans">
                 WINTER
               </span>
@@ -223,7 +223,7 @@ export const KairnAlpineHero: React.FC<KairnAlpineHeroProps> = ({
               </span>
             </div>
 
-            {/* Exit to Angelica Shop */}
+            {/* Exit to Angelica Proyect */}
             <button
               type="button"
               onClick={onClose}
@@ -317,7 +317,7 @@ export const KairnAlpineHero: React.FC<KairnAlpineHeroProps> = ({
               }}
             >
               <span className="font-anybody font-bold text-[10px] md:text-[calc(11*var(--k))] tracking-[0.2em] uppercase text-[#44DAFD]">
-                ANGELICA SHOP
+                ANGELICA PROYECT
               </span>
 
               <div className="my-2">
@@ -412,7 +412,7 @@ export const KairnAlpineHero: React.FC<KairnAlpineHeroProps> = ({
             >
               <img
                 src={SKIER_THUMBNAIL}
-                alt="Angelica Shop Alpine winter edition"
+                alt="Angelica Proyect Alpine winter edition"
                 className="w-12 h-12 md:w-[calc(50*var(--k))] md:h-[calc(50*var(--k))] rounded-xl object-cover shrink-0 border border-white/30"
               />
               <div className="flex flex-col text-left">
@@ -420,7 +420,7 @@ export const KairnAlpineHero: React.FC<KairnAlpineHeroProps> = ({
                   COLECCIÓN GLACIAR ANGELICA
                 </span>
                 <p className="font-sans text-[11px] md:text-[calc(12*var(--k))] text-white/85 leading-snug">
-                  Prendas técnicas y accesorios de invierno creados para la comunidad Angelica Shop.{' '}
+                  Prendas técnicas y accesorios de invierno creados para la comunidad Angelica Proyect.{' '}
                   <span className="underline text-white font-medium cursor-pointer hover:text-[#44DAFD]">
                     Conocer más
                   </span>

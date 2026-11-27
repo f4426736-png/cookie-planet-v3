@@ -184,7 +184,7 @@ export const FormaLandingModal: React.FC<FormaLandingModalProps> = ({
             <a
               href="#home"
               className="flex items-center text-white shrink-0 hover:opacity-80 transition-opacity"
-              aria-label="Angelica Shop Contacto"
+              aria-label="Angelica Proyect Contacto"
             >
               <svg
                 viewBox="0 0 256 256"
@@ -198,7 +198,7 @@ export const FormaLandingModal: React.FC<FormaLandingModalProps> = ({
                 style={{ fontFamily: "'Instrument Serif', serif", fontStyle: 'italic' }}
                 className="ml-2.5 text-xl tracking-tight text-white hidden xs:inline"
               >
-                Angelica Shop
+                Angelica Proyect
               </span>
             </a>
 
@@ -306,10 +306,10 @@ export const FormaLandingModal: React.FC<FormaLandingModalProps> = ({
                       Atención & Pedidos
                     </span>
                     <a
-                      href="mailto:pedidos@angelicashop.com"
+                      href="mailto:pedidos@angelicaproyect.com"
                       className="text-amber-700 font-semibold hover:underline truncate text-sm"
                     >
-                      pedidos@angelicashop.com
+                      pedidos@angelicaproyect.com
                     </a>
                   </div>
 

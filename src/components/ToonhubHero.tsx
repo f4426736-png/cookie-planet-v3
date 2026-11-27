@@ -141,12 +141,12 @@ export const ToonhubHero: React.FC<ToonhubHeroProps> = ({ onCookieClick }) => {
           COOKIES
         </div>
 
-        {/* 3. Top-left brand label "ANGELICA SHOP • SABORES" */}
+        {/* 3. Top-left brand label "ANGELICA PROYECT • SABORES" */}
         <div
           className="absolute top-6 left-4 sm:left-8 text-xs font-semibold uppercase text-white tracking-[0.18em]"
           style={{ zIndex: 60, opacity: 0.9 }}
         >
-          ANGELICA SHOP • SABORES
+          ANGELICA PROYECT • SABORES
         </div>
 
         {/* 4. Carousel */}
