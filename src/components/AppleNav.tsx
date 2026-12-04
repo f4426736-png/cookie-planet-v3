@@ -28,6 +28,8 @@ const MENU_DATA: Record<string, SubmenuData> = {
       { label: '🌾 Oatmeal Raisin', slug: 'oatmeal-raisin', action: 'cookie' },
     ],
     shopOrGuides: [
+      { label: '🍦 Melto 3D · Conos Helado', hash: '#/melto', action: 'hash' },
+      { label: '⚡ Stride 3D · Barras Proteína', hash: '#/stride', action: 'hash' },
       { label: '🍊 SUNFIZZ 3D · Sodas de Fruta', hash: '#/sunfizz', action: 'hash' },
       { label: '🐾 Woofle 3D · Snacks Perros', hash: '#/woofle', action: 'hash' },
       { label: 'Ficha Chocolate Chip', slug: 'chocolate-chip', action: 'cookie' },
@@ -73,6 +75,8 @@ const MENU_DATA: Record<string, SubmenuData> = {
     col2Title: 'Mundos & Cápsulas',
     col3Title: 'Estudio Angelica Proyect',
     explore: [
+      { label: '🍦 Melto 3D (Conos Helado)', hash: '#/melto', action: 'hash' },
+      { label: '⚡ Stride 3D (Barras de Proteína)', hash: '#/stride', action: 'hash' },
       { label: '🍊 SUNFIZZ 3D (Sodas en Vidrio)', hash: '#/sunfizz', action: 'hash' },
       { label: '🪞 Maison Edit — Virtual Try-On', hash: '#/maison-edit', action: 'hash' },
       { label: '🧥 Maison Vell — Depth Lookbook', hash: '#/maison-vell', action: 'hash' },
@@ -106,6 +110,8 @@ const NAV_ITEMS = [
 const SEARCH_SHORTCUTS: { label: string; hash?: string; slug?: string }[] = [
   { label: 'Chocolate Chip Cookie', slug: 'chocolate-chip' },
   { label: 'Red Velvet Cookie', slug: 'red-velvet' },
+  { label: 'Melto 3D (Conos Helado)', hash: '#/melto' },
+  { label: 'Stride 3D (Barras Proteína)', hash: '#/stride' },
   { label: 'SUNFIZZ 3D (Sodas de Fruta)', hash: '#/sunfizz' },
   { label: 'Maison Edit — Virtual Try-On', hash: '#/maison-edit' },
   { label: 'Maison Vell — Depth Lookbook', hash: '#/maison-vell' },
@@ -455,7 +461,11 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                           }
                         }}
                         className={`text-left text-[20px] font-semibold tracking-tight leading-snug block transition-colors cursor-pointer ${
-                          link.label.includes('SUNFIZZ')
+                          link.label.includes('Melto')
+                            ? 'text-[#f8cdd6] hover:text-white font-bold'
+                            : link.label.includes('Stride')
+                            ? 'text-[#dfd6ee] hover:text-white font-bold'
+                            : link.label.includes('SUNFIZZ')
                             ? 'text-[#FFD8C4] hover:text-white font-bold'
                             : link.label.includes('Woofle')
                             ? 'text-[#a7b4e3] hover:text-white font-bold'
@@ -506,7 +516,11 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                             }
                           }}
                           className={`text-left text-[14px] font-medium block transition-colors cursor-pointer ${
-                            link.label.includes('SUNFIZZ')
+                            link.label.includes('Melto')
+                              ? 'text-[#f8cdd6] hover:text-white font-medium'
+                              : link.label.includes('Stride')
+                              ? 'text-[#dfd6ee] hover:text-white font-medium'
+                              : link.label.includes('SUNFIZZ')
                               ? 'text-[#FFD8C4] hover:text-white font-medium'
                               : link.label.includes('Woofle')
                               ? 'text-[#a7b4e3] hover:text-white font-medium'
@@ -605,7 +619,7 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                 <input
                   type="text"
                   autoFocus
-                  placeholder="Buscar galletas, SUNFIZZ 3D, Woofle 3D, MAREN, KAIRN..."
+                  placeholder="Buscar galletas, Melto 3D, Stride 3D, SUNFIZZ 3D, Woofle 3D..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full bg-transparent text-xl text-white outline-none placeholder:text-neutral-500 font-light"
@@ -731,6 +745,20 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                     className="w-full py-3 rounded-xl bg-amber-600/15 text-amber-200 border border-amber-500/35 text-sm font-medium flex items-center justify-center gap-2"
                   >
                     <span>🌾 Oatmeal Raisin</span>
+                  </a>
+                  <a
+                    href="#/melto"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-[#eea5b5]/20 text-[#f8cdd6] border border-[#eea5b5]/45 text-sm font-semibold flex items-center justify-center gap-2"
+                  >
+                    <span>🍦 Melto 3D · Conos Helado</span>
+                  </a>
+                  <a
+                    href="#/stride"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-[#ab9ac4]/20 text-[#dfd6ee] border border-[#ab9ac4]/45 text-sm font-semibold flex items-center justify-center gap-2"
+                  >
+                    <span>⚡ Stride 3D · Barras Proteína</span>
                   </a>
                   <a
                     href="#/sunfizz"

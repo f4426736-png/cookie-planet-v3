@@ -21,6 +21,8 @@ import { RunwayModal } from './components/RunwayModal';
 import { MaisonVellModal } from './components/MaisonVellModal';
 import { MaisonEditModal } from './components/MaisonEditModal';
 import { SunfizzModal } from './components/SunfizzModal';
+import { StrideModal } from './components/StrideModal';
+import { MeltoModal } from './components/MeltoModal';
 
 // Cloudinary streaming optimizado para web background:
 // w_1280 (720p es ideal para fondos fluidos sin saturar buffer ni memoria)
@@ -429,6 +431,34 @@ export default function App() {
     }
   };
 
+  // If user navigated to Melto 3D Ice Cream Cones internal window
+  if (currentHash === '#/melto' || currentHash === '#melto') {
+    return (
+      <MeltoModal
+        isOpen={true}
+        onClose={() => {
+          window.location.hash = '';
+          setCurrentHash('');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
+    );
+  }
+
+  // If user navigated to Stride 3D Protein Bars internal window
+  if (currentHash === '#/stride' || currentHash === '#stride') {
+    return (
+      <StrideModal
+        isOpen={true}
+        onClose={() => {
+          window.location.hash = '';
+          setCurrentHash('');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
+    );
+  }
+
   // If user navigated to SUNFIZZ 3D internal window
   if (currentHash === '#/sunfizz' || currentHash === '#sunfizz') {
     return (
@@ -702,6 +732,20 @@ export default function App() {
               className="liquid-glass group flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 hover:border-[#F5B39A]/70 transition-all cursor-pointer shadow-2xl"
             >
               <span className="text-[11px] font-semibold text-[#FFD8C4]">SUNFIZZ 3D</span>
+            </a>
+
+            <a
+              href="#/stride"
+              className="liquid-glass group flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 hover:border-[#ab9ac4]/80 transition-all cursor-pointer shadow-2xl"
+            >
+              <span className="text-[11px] font-semibold text-[#dfd6ee]">Stride 3D</span>
+            </a>
+
+            <a
+              href="#/melto"
+              className="liquid-glass group flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 hover:border-[#eea5b5]/80 transition-all cursor-pointer shadow-2xl"
+            >
+              <span className="text-[11px] font-semibold text-[#f8cdd6]">Melto 3D</span>
             </a>
           </div>
 

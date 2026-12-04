@@ -35,7 +35,7 @@ export const SunfizzModal: React.FC<SunfizzModalProps> = ({
     <div className="fixed inset-0 z-[99999] w-screen h-screen bg-[#F5B39A] overflow-hidden">
       <iframe
         src="/sunfizz.html"
-        title="SUNFIZZ — Real Fruit Soda 3D Experience"
+        title="SUNFIZZ × Angelica Proyect — Soda de Fruta Real 3D"
         className="w-full h-full border-none block"
         allow="accelerometer; autoplay; encrypted-media; gyroscope"
       />

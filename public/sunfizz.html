@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>SUNFIZZ — Real Fruit Soda</title>
-  <meta name="description" content="SUNFIZZ sparkling fruit soda in glass bottles. Real fruit, light fizz, no sugar added." />
+  <title>SUNFIZZ × Angelica Proyect — Soda de Fruta Real</title>
+  <meta name="description" content="SUNFIZZ por Angelica Proyect: soda artesanal de fruta real en botellas de vidrio. Fruta natural, burbuja ligera y sin azúcar añadida." />
   <script type="importmap">
   {
     "imports": {
@@ -119,6 +119,13 @@
       transform: translateY(0);
     }
 
+    .logo-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: auto;
+      user-select: none;
+    }
     .logo {
       font-family: var(--disp);
       font-style: italic;
@@ -130,8 +137,6 @@
       line-height: 1;
       display: inline-flex;
       align-items: flex-start;
-      pointer-events: auto;
-      user-select: none;
     }
     .logo sup {
       font-family: var(--body);
@@ -141,6 +146,16 @@
       margin-left: 2px;
       margin-top: 6px;
       letter-spacing: 0.04em;
+    }
+    .logo-sub {
+      font-family: var(--body);
+      font-weight: 700;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255, 243, 236, 0.85);
+      margin-top: 2px;
+      text-shadow: 0 1px 8px rgba(120, 40, 20, .2);
     }
 
     .nav-right {
@@ -222,6 +237,17 @@
       opacity: 1;
       transform: translateY(0) scale(1);
       pointer-events: auto;
+    }
+    .menu-head {
+      padding: 4px 12px 6px;
+      font-family: var(--body);
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 243, 236, 0.6);
+      border-bottom: 1px solid rgba(255, 243, 236, 0.14);
+      margin-bottom: 4px;
     }
     .menu-flav {
       display: flex;
@@ -483,6 +509,10 @@
       .logo {
         font-size: 30px;
       }
+      .logo-sub {
+        font-size: 7.5px;
+        letter-spacing: 0.16em;
+      }
       .nav-right {
         right: 20px;
         gap: 16px;
@@ -574,32 +604,35 @@
   </style>
 </head>
 <body>
-  <canvas id="gl" aria-label="SUNFIZZ 3D glass bottles"></canvas>
+  <canvas id="gl" aria-label="Botellas de vidrio 3D SUNFIZZ por Angelica Proyect"></canvas>
 
   <header class="nav">
-    <a href="#top" class="logo" id="logoBtn">SUNFIZZ<sup>&trade;</sup></a>
+    <a href="#top" class="logo-wrap" id="logoBtn" aria-label="SUNFIZZ por Angelica Proyect inicio">
+      <span class="logo">SUNFIZZ<sup>&trade;</sup></span>
+      <span class="logo-sub">&times; Angelica Proyect</span>
+    </a>
     <div class="nav-right">
       <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuDrawer">
         <span class="menu-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-        <span class="menu-text">MENU</span>
+        <span class="menu-text">MENÚ</span>
       </button>
-      <button type="button" class="shop-pill" id="shopBtn">SHOP</button>
+      <button type="button" class="shop-pill" id="shopBtn">TIENDA</button>
     </div>
   </header>
 
-  <div id="menuDrawer" role="menu" aria-label="Choose flavour"></div>
+  <div id="menuDrawer" role="menu" aria-label="Elegir sabor"></div>
 
   <div id="hero">
     <h1 class="title" id="heroTitle" aria-live="polite">
-      <span class="title-line">PEACH FIZZ</span>
+      <span class="title-line">DURAZNO FIZZ</span>
     </h1>
     <div class="arrows">
-      <button type="button" class="arr" id="prevBtn" aria-label="Previous flavour">
+      <button type="button" class="arr" id="prevBtn" aria-label="Sabor anterior">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 18 9 12 15 6" />
         </svg>
       </button>
-      <button type="button" class="arr" id="nextBtn" aria-label="Next flavour">
+      <button type="button" class="arr" id="nextBtn" aria-label="Siguiente sabor">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="9 18 15 12 9 6" />
         </svg>
@@ -609,27 +642,27 @@
   </div>
 
   <div id="story">
-    <div class="s-icons" role="tablist" aria-label="Story chapters">
-      <button type="button" class="s-ico active" data-step="0" aria-label="Real Fruit">
+    <div class="s-icons" role="tablist" aria-label="Capítulos de la historia">
+      <button type="button" class="s-ico active" data-step="0" aria-label="Fruta Real">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
           <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
         </svg>
       </button>
-      <button type="button" class="s-ico" data-step="1" aria-label="Light Fizz">
+      <button type="button" class="s-ico" data-step="1" aria-label="Burbuja Ligera">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="9" cy="15" r="4" />
           <circle cx="16.5" cy="9.5" r="2.5" />
           <circle cx="11" cy="6" r="1.5" />
         </svg>
       </button>
-      <button type="button" class="s-ico" data-step="2" aria-label="No Sugar Added">
+      <button type="button" class="s-ico" data-step="2" aria-label="Sin Azúcar Añadida">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 6c-4 0-7 3.2-7 7.5C5 18 8.5 21 12 21s7-3 7-7.5C19 9.2 16 6 12 6Z" />
           <path d="M12 6c0-2 1.5-3.5 3.5-3.5" />
         </svg>
       </button>
-      <button type="button" class="s-ico" data-step="3" aria-label="Bottle Lineup">
+      <button type="button" class="s-ico" data-step="3" aria-label="Colección Completa">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="4" />
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
@@ -640,13 +673,13 @@
     <div class="s-copy">
       <div class="stag-row" id="stagRow">
         <span class="stag-sq"></span>
-        <span class="stag-txt" id="stagTxt">01 — Fruit</span>
+        <span class="stag-txt" id="stagTxt">01 — Fruta</span>
       </div>
       <div class="stitle-wrap">
-        <h2 class="stitle" id="sTitle">REAL FRUIT</h2>
+        <h2 class="stitle" id="sTitle">FRUTA REAL</h2>
         <div class="ph-bars" id="phBars" aria-hidden="true"><span></span><span></span></div>
       </div>
-      <p class="sbody" id="sBody">Made with real fruit juice and a splash of sparkling water. Bright, refreshing and naturally delicious.</p>
+      <p class="sbody" id="sBody">Elaborada con jugo de fruta real y un toque de agua con gas. Edición Angelica Proyect: fresca, luminosa y naturalmente deliciosa.</p>
     </div>
   </div>
 
@@ -656,33 +689,33 @@
     import * as THREE from 'three';
 
     const FLAVOURS = [
-      { name: 'PEACH FIZZ',   liquid: '#F27A3C', cap: '#E25B45', ink: '#E8673E', fruit: 'peach' },
-      { name: 'APRICOT FIZZ', liquid: '#F39A2E', cap: '#E58A2A', ink: '#E8942F', fruit: 'apricot' },
-      { name: 'ROSE FIZZ',    liquid: '#EC6E8F', cap: '#D9567A', ink: '#D9567A', fruit: 'rose petal' },
-      { name: 'BLOOD ORANGE', liquid: '#D63A2C', cap: '#C7332B', ink: '#C7332B', fruit: 'blood orange' },
+      { name: 'DURAZNO FIZZ', liquid: '#F27A3C', cap: '#E25B45', ink: '#E8673E', fruit: 'durazno' },
+      { name: 'DAMASCO FIZZ', liquid: '#F39A2E', cap: '#E58A2A', ink: '#E8942F', fruit: 'damasco' },
+      { name: 'ROSA FIZZ',    liquid: '#EC6E8F', cap: '#D9567A', ink: '#D9567A', fruit: 'pétalo de rosa' },
+      { name: 'NARANJA ROJA', liquid: '#D63A2C', cap: '#C7332B', ink: '#C7332B', fruit: 'naranja roja' },
       { name: 'MANGO FIZZ',   liquid: '#F4AA2C', cap: '#E39A22', ink: '#E7A229', fruit: 'mango' },
-      { name: 'RASPBERRY',    liquid: '#D6436A', cap: '#C93A5C', ink: '#C93A5C', fruit: 'raspberry' },
-      { name: 'GUAVA FIZZ',   liquid: '#EF7464', cap: '#E2665E', ink: '#E2665E', fruit: 'guava' },
-      { name: 'NECTARINE',    liquid: '#EA5A30', cap: '#D9502F', ink: '#D9502F', fruit: 'nectarine' },
+      { name: 'FRAMBUESA',    liquid: '#D6436A', cap: '#C93A5C', ink: '#C93A5C', fruit: 'frambuesa' },
+      { name: 'GUAYABA FIZZ', liquid: '#EF7464', cap: '#E2665E', ink: '#E2665E', fruit: 'guayaba' },
+      { name: 'NECTARINA',    liquid: '#EA5A30', cap: '#D9502F', ink: '#D9502F', fruit: 'nectarina' },
     ];
 
     const TILTS = [0.10, -0.15, 0.07, -0.09, 0.14, -0.06, 0.12, -0.13, 0.08, -0.11, 0.15, -0.07, 0.09, -0.14, 0.06, -0.10];
 
     const STEPS = [
       {
-        tag: '01 — Fruit',
-        title: 'REAL FRUIT',
-        body: 'Made with real fruit juice and a splash of sparkling water. Bright, refreshing and naturally delicious.',
+        tag: '01 — Fruta',
+        title: 'FRUTA REAL',
+        body: 'Elaborada con jugo de fruta real y un toque de agua con gas. Edición Angelica Proyect: fresca, luminosa y naturalmente deliciosa.',
       },
       {
-        tag: '02 — Bubbles',
-        title: 'LIGHT FIZZ',
-        body: 'Fine bubbles, never harsh. A soft sparkle that lifts the fruit instead of hiding it under gas.',
+        tag: '02 — Burbujas',
+        title: 'BURBUJA LIGERA',
+        body: 'Burbujas finas, nunca agresivas. Un chispeo suave que realza la fruta en lugar de ocultarla bajo el gas.',
       },
       {
-        tag: '03 — Sugar',
-        title: 'NO SUGAR ADDED',
-        body: 'Sweetened only by ripe fruit, with 40% less sugar than classic soda and nothing artificial inside.',
+        tag: '03 — Azúcar',
+        title: 'SIN AZÚCAR AÑADIDA',
+        body: 'Endulzada solo con fruta madura, con 40% menos azúcar que una gaseosa clásica y sin ingredientes artificiales.',
       },
     ];
 
@@ -702,6 +735,10 @@
     // Populate flavour menu drawer
     const menuBtn = document.getElementById('menuBtn');
     const menuDrawer = document.getElementById('menuDrawer');
+    const drawerHead = document.createElement('div');
+    drawerHead.className = 'menu-head';
+    drawerHead.textContent = 'Angelica Proyect';
+    menuDrawer.appendChild(drawerHead);
     FLAVOURS.forEach((f, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -825,20 +862,20 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = 'italic 900 410px "Barlow Condensed", Impact, sans-serif';
-      const w1 = ctx.measureText('REAL FRUIT').width;
+      const w1 = ctx.measureText('FRUTA REAL').width;
       const scale1 = 1880 / Math.max(1, w1);
       ctx.save();
       ctx.translate(1024, 340);
       ctx.scale(scale1, scale1);
-      ctx.fillText('REAL FRUIT', 0, 0);
+      ctx.fillText('FRUTA REAL', 0, 0);
       ctx.restore();
 
-      const w2 = ctx.measureText('REAL FIZZ').width;
+      const w2 = ctx.measureText('SODA REAL').width;
       const scale2 = 1880 / Math.max(1, w2);
       ctx.save();
       ctx.translate(1024, 710);
       ctx.scale(scale2, scale2);
-      ctx.fillText('REAL FIZZ', 0, 0);
+      ctx.fillText('SODA REAL', 0, 0);
       ctx.restore();
       ctx.restore();
 
@@ -1166,12 +1203,12 @@
       ctx.font = 'italic 900 104px "Barlow Condensed", Impact, sans-serif';
       ctx.fillText('SUNFIZZ', 512, 108);
       ctx.font = 'italic 800 30px "Barlow Condensed", Impact, sans-serif';
-      ctx.fillText('SPARKLING FRUIT SODA', 512, 152);
+      ctx.fillText('SODA DE FRUTA · ANGELICA PROYECT', 512, 152);
 
       const rows = [
-        { y: 175, title: 'REAL FRUIT', detail: `18% ${flavour.fruit} juice, never from concentrate`, icon: 'leaf' },
-        { y: 325, title: 'LIGHT FIZZ', detail: 'Fine bubbles, a soft natural sparkle', icon: 'bubbles' },
-        { y: 475, title: 'NO SUGAR ADDED', detail: '4.2 g sugar per 100 ml, all from fruit', icon: 'fruit' },
+        { y: 175, title: 'FRUTA REAL', detail: `18% jugo de ${flavour.fruit}, nunca de concentrado`, icon: 'leaf' },
+        { y: 325, title: 'BURBUJA LIGERA', detail: 'Burbujas finas, chispeo suave y natural', icon: 'bubbles' },
+        { y: 475, title: 'SIN AZÚCAR', detail: '4.2 g azúcar por 100 ml, solo de fruta', icon: 'fruit' },
       ];
 
       rows.forEach((r) => {
@@ -1231,7 +1268,7 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = '#4A1E17';
       ctx.font = '500 24px "Manrope", system-ui, sans-serif';
-      ctx.fillText('330 ml \u00b7 92 kcal \u00b7 best served cold', 512, 650);
+      ctx.fillText('330 ml \u00b7 92 kcal \u00b7 servir bien fr\u00eda', 512, 650);
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -1552,7 +1589,7 @@
         sTitle.style.opacity = '1';
         phBars.classList.remove('show');
 
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ÁÉÍÓÚ';
         const targetStr = data.title;
         const start = performance.now();
         decodeTimer = setInterval(() => {
