@@ -28,6 +28,7 @@ const MENU_DATA: Record<string, SubmenuData> = {
       { label: '🌾 Oatmeal Raisin', slug: 'oatmeal-raisin', action: 'cookie' },
     ],
     shopOrGuides: [
+      { label: '🍊 SUNFIZZ 3D · Sodas de Fruta', hash: '#/sunfizz', action: 'hash' },
       { label: '🐾 Woofle 3D · Snacks Perros', hash: '#/woofle', action: 'hash' },
       { label: 'Ficha Chocolate Chip', slug: 'chocolate-chip', action: 'cookie' },
       { label: 'Ficha Red Velvet', slug: 'red-velvet', action: 'cookie' },
@@ -44,11 +45,19 @@ const MENU_DATA: Record<string, SubmenuData> = {
     col2Title: 'Acceso a Colecciones',
     col3Title: 'Conexión Concept Store',
     explore: [
+      { label: '🪞 Maison Edit — Virtual Try-On', hash: '#/maison-edit', action: 'hash' },
+      { label: '🧥 Maison Vell — Depth Lookbook', hash: '#/maison-vell', action: 'hash' },
+      { label: '👟 Try the Look — Runway', hash: '#/runway', action: 'hash' },
       { label: '✨ Merch Archive (Colección 3D)', hash: '#/merch', action: 'hash' },
+      { label: '🪩 VELL Studio (Estilismo Virtual)', hash: '#/vell', action: 'hash' },
       { label: '👗 MAREN 2027 (Fashion Hero)', hash: '#/merch-maren', action: 'hash' },
       { label: '🏔️ KAIRN Alpine 26 (Ski-Goggles)', hash: '#/merch-kairn', action: 'hash' },
     ],
     shopOrGuides: [
+      { label: 'Armar Look en Maison Edit (81 Combos)', hash: '#/maison-edit', action: 'hash' },
+      { label: 'Explorar Pasarela Maison Vell SS27', hash: '#/maison-vell', action: 'hash' },
+      { label: 'Explorar Carrusel Runway 3D', hash: '#/runway', action: 'hash' },
+      { label: 'Crear Personaje en VELL Studio', hash: '#/vell', action: 'hash' },
       { label: 'Explorar Prendas Archive 3D', hash: '#/merch', action: 'hash' },
       { label: 'Ver Lookbook Editorial MAREN', hash: '#/merch-maren', action: 'hash' },
       { label: 'Ver Goggles KAIRN Ice-Blue', hash: '#/merch-kairn', action: 'hash' },
@@ -64,8 +73,12 @@ const MENU_DATA: Record<string, SubmenuData> = {
     col2Title: 'Mundos & Cápsulas',
     col3Title: 'Estudio Angelica Proyect',
     explore: [
+      { label: '🍊 SUNFIZZ 3D (Sodas en Vidrio)', hash: '#/sunfizz', action: 'hash' },
+      { label: '🪞 Maison Edit — Virtual Try-On', hash: '#/maison-edit', action: 'hash' },
+      { label: '🧥 Maison Vell — Depth Lookbook', hash: '#/maison-vell', action: 'hash' },
+      { label: '👟 Try the Look — Runway', hash: '#/runway', action: 'hash' },
+      { label: '🪩 VELL Studio (Character Creator)', hash: '#/vell', action: 'hash' },
       { label: '🐾 Woofle 3D (Bolsas Interactivas)', hash: '#/woofle', action: 'hash' },
-      { label: '🪶 Feather Atlas (Guía de Aves 3D)', hash: '#/feather-atlas', action: 'hash' },
       { label: '✨ Merch Archive (Scrubber 3D)', hash: '#/merch', action: 'hash' },
     ],
     shopOrGuides: [
@@ -93,11 +106,15 @@ const NAV_ITEMS = [
 const SEARCH_SHORTCUTS: { label: string; hash?: string; slug?: string }[] = [
   { label: 'Chocolate Chip Cookie', slug: 'chocolate-chip' },
   { label: 'Red Velvet Cookie', slug: 'red-velvet' },
+  { label: 'SUNFIZZ 3D (Sodas de Fruta)', hash: '#/sunfizz' },
+  { label: 'Maison Edit — Virtual Try-On', hash: '#/maison-edit' },
+  { label: 'Maison Vell — Depth Lookbook', hash: '#/maison-vell' },
+  { label: 'Try the Look — Runway', hash: '#/runway' },
+  { label: 'VELL Studio (Estilismo Virtual)', hash: '#/vell' },
   { label: 'Woofle 3D (Snacks Perros)', hash: '#/woofle' },
   { label: 'Merch Archive 3D', hash: '#/merch' },
   { label: 'MAREN 2027 Lookbook', hash: '#/merch-maren' },
   { label: 'KAIRN Alpine 26', hash: '#/merch-kairn' },
-  { label: 'Feather Atlas 3D', hash: '#/feather-atlas' },
   { label: 'Sobre Angelica Proyect', hash: '#/about' },
 ];
 
@@ -438,10 +455,10 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                           }
                         }}
                         className={`text-left text-[20px] font-semibold tracking-tight leading-snug block transition-colors cursor-pointer ${
-                          link.label.includes('Woofle')
+                          link.label.includes('SUNFIZZ')
+                            ? 'text-[#FFD8C4] hover:text-white font-bold'
+                            : link.label.includes('Woofle')
                             ? 'text-[#a7b4e3] hover:text-white font-bold'
-                            : link.label.includes('Feather')
-                            ? 'text-[#a9b98a] hover:text-white font-bold'
                             : link.label.includes('KAIRN')
                             ? 'text-[#44DAFD] hover:text-white font-bold'
                             : link.label.includes('MAREN')
@@ -489,10 +506,10 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                             }
                           }}
                           className={`text-left text-[14px] font-medium block transition-colors cursor-pointer ${
-                            link.label.includes('Woofle')
+                            link.label.includes('SUNFIZZ')
+                              ? 'text-[#FFD8C4] hover:text-white font-medium'
+                              : link.label.includes('Woofle')
                               ? 'text-[#a7b4e3] hover:text-white font-medium'
-                              : link.label.includes('Feather')
-                              ? 'text-[#a9b98a] hover:text-white font-medium'
                               : link.label.includes('KAIRN')
                               ? 'text-[#44DAFD] hover:text-white font-medium'
                               : link.label.includes('MAREN')
@@ -588,7 +605,7 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                 <input
                   type="text"
                   autoFocus
-                  placeholder="Buscar galletas, Woofle 3D, MAREN, KAIRN, Feather Atlas..."
+                  placeholder="Buscar galletas, SUNFIZZ 3D, Woofle 3D, MAREN, KAIRN..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full bg-transparent text-xl text-white outline-none placeholder:text-neutral-500 font-light"
@@ -716,6 +733,13 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                     <span>🌾 Oatmeal Raisin</span>
                   </a>
                   <a
+                    href="#/sunfizz"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-[#E25B45]/20 text-[#FFD8C4] border border-[#F5B39A]/40 text-sm font-semibold flex items-center justify-center gap-2"
+                  >
+                    <span>🍊 SUNFIZZ 3D · Sodas de Fruta</span>
+                  </a>
+                  <a
                     href="#/woofle"
                     onClick={() => setMobileMenuOpen(false)}
                     className="w-full py-3 rounded-xl bg-[#a7b4e3]/20 text-[#a7b4e3] border border-[#a7b4e3]/40 text-sm font-semibold flex items-center justify-center gap-2"
@@ -730,6 +754,34 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                   Moda &amp; Merch
                 </p>
                 <div className="flex flex-col gap-2.5">
+                  <a
+                    href="#/maison-edit"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-white/15 text-white border border-white/35 text-sm font-semibold flex items-center justify-center gap-2"
+                  >
+                    <span>🪞 Maison Edit — Virtual Try-On</span>
+                  </a>
+                  <a
+                    href="#/maison-vell"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-white/15 text-white border border-white/35 text-sm font-semibold flex items-center justify-center gap-2"
+                  >
+                    <span>🧥 Maison Vell — Depth Lookbook</span>
+                  </a>
+                  <a
+                    href="#/runway"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-white/15 text-white border border-white/35 text-sm font-semibold flex items-center justify-center gap-2"
+                  >
+                    <span>👟 Try the Look — Runway</span>
+                  </a>
+                  <a
+                    href="#/vell"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-white/15 text-white border border-white/35 text-sm font-semibold flex items-center justify-center gap-2"
+                  >
+                    <span>🪩 VELL Studio (Character Creator)</span>
+                  </a>
                   <a
                     href="#/merch"
                     onClick={() => setMobileMenuOpen(false)}
@@ -759,13 +811,6 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                   Labs 3D &amp; Estudio
                 </p>
                 <div className="flex flex-col gap-2.5">
-                  <a
-                    href="#/feather-atlas"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="w-full py-3 rounded-xl bg-[#4d5a3d]/20 text-[#a9b98a] border border-[#a9b98a]/40 text-sm font-semibold flex items-center justify-center gap-2"
-                  >
-                    <span>🪶 Feather Atlas 3D</span>
-                  </a>
                   <a
                     href="#/redes-sociales"
                     onClick={() => setMobileMenuOpen(false)}

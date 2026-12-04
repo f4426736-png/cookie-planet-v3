@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SUNFIZZ — Real Fruit Soda</title>
+  <meta name="description" content="SUNFIZZ sparkling fruit soda in glass bottles. Real fruit, light fizz, no sugar added." />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+  <style>
+    @font-face {
+      font-family: "Barlow Condensed";
+      font-style: italic;
+      font-weight: 800;
+      font-display: block;
+      src: url("https://fonts.gstatic.com/s/barlowcondensed/v13/HTxyL3I-JCGChYJ8VI-L6OO_au7B6xTrf3fmu4kG.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Barlow Condensed";
+      font-style: italic;
+      font-weight: 900;
+      font-display: block;
+      src: url("https://fonts.gstatic.com/s/barlowcondensed/v13/HTxyL3I-JCGChYJ8VI-L6OO_au7B6xTrW3bmu4kG.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Manrope";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSg.woff2") format("woff2");
+    }
+
+    :root {
+      --cocoa: #4A1E17;
+      --coral: #E25B45;
+      --cream: #FFF3EC;
+      --peach: #FCD9C8;
+      --peach2: #F5B39A;
+      --ease: cubic-bezier(.22,1,.36,1);
+      --disp: "Barlow Condensed", Impact, sans-serif;
+      --body: "Manrope", system-ui, sans-serif;
+      --sc: #E25B45;
+      --sg: #F27A3C;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: #F5B39A;
+      color: var(--cocoa);
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    body.dragging, body.dragging * {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      cursor: grabbing !important;
+    }
+
+    button, a {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--cream);
+      outline-offset: 2px;
+    }
+
+    /* 1. Fullscreen WebGL canvas */
+    #gl {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100lvh;
+      touch-action: pan-y;
+      opacity: 0;
+      transition: opacity 1s var(--ease);
+      z-index: 1;
+    }
+    body.ready #gl {
+      opacity: 1;
+    }
+
+    /* 2. Header navigation */
+    header.nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      opacity: 0;
+      transform: translateY(-12px);
+      transition: opacity .9s var(--ease), transform .9s var(--ease);
+      pointer-events: none;
+    }
+    body.intro-ui header.nav {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .logo {
+      font-family: var(--disp);
+      font-style: italic;
+      font-weight: 900;
+      font-size: 40px;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+      text-shadow: 0 1px 14px rgba(120, 40, 20, .18);
+      line-height: 1;
+      display: inline-flex;
+      align-items: flex-start;
+      pointer-events: auto;
+      user-select: none;
+    }
+    .logo sup {
+      font-family: var(--body);
+      font-style: normal;
+      font-weight: 600;
+      font-size: 9px;
+      margin-left: 2px;
+      margin-top: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-right {
+      position: absolute;
+      right: 48px;
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      pointer-events: auto;
+    }
+
+    .menu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 32px;
+      min-height: 32px;
+      color: var(--cream);
+      font-family: var(--body);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: opacity .25s ease;
+    }
+    .menu-btn:hover { opacity: 0.78; }
+
+    .menu-dots {
+      display: grid;
+      grid-template-columns: repeat(2, 4px);
+      gap: 3px;
+    }
+    .menu-dots span {
+      width: 4px;
+      height: 4px;
+      border-radius: 1.5px;
+      background: var(--cream);
+      display: block;
+    }
+
+    .shop-pill {
+      font-family: var(--body);
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cream);
+      border: 1.5px solid var(--cream);
+      border-radius: 999px;
+      padding: 9px 24px;
+      transition: background .25s var(--ease), color .25s var(--ease), transform .25s var(--ease);
+    }
+    .shop-pill:hover {
+      background: var(--cream);
+      color: var(--cocoa);
+    }
+
+    /* Quick flavour menu drawer */
+    #menuDrawer {
+      position: fixed;
+      top: 76px;
+      right: 48px;
+      z-index: 6;
+      background: rgba(74, 30, 23, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 243, 236, 0.2);
+      border-radius: 20px;
+      padding: 14px;
+      width: 240px;
+      display: grid;
+      gap: 4px;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.97);
+      pointer-events: none;
+      transition: opacity .25s var(--ease), transform .25s var(--ease);
+    }
+    #menuDrawer.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .menu-flav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 12px;
+      color: var(--cream);
+      font-family: var(--disp);
+      font-style: italic;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.01em;
+      transition: background .2s ease;
+    }
+    .menu-flav:hover {
+      background: rgba(255, 243, 236, 0.14);
+    }
+    .menu-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* 3. Hero overlay */
+    #hero {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .8s var(--ease);
+    }
+    body.intro-ui #hero {
+      opacity: 1;
+    }
+
+    h1.title {
+      position: fixed;
+      left: 3.4vw;
+      top: max(92px, 11vh);
+      font-family: var(--disp);
+      font-style: italic;
+      font-weight: 900;
+      font-size: clamp(54px, 7.4vw, 112px);
+      line-height: 1;
+      letter-spacing: -0.015em;
+      color: var(--cocoa);
+      text-transform: uppercase;
+      height: 1em;
+      overflow: hidden;
+      min-width: 60vw;
+      pointer-events: none;
+    }
+    .title-line {
+      position: absolute;
+      left: 0;
+      top: 0;
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+
+    .arrows {
+      position: fixed;
+      right: 3.2vw;
+      bottom: max(40px, 6vh);
+      display: flex;
+      gap: 16px;
+      pointer-events: auto;
+    }
+    .arr {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 243, 236, 0.95);
+      background: rgba(255, 243, 236, 0.08);
+      box-shadow: 0 4px 18px rgba(150, 60, 30, 0.12);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .25s var(--ease), transform .2s var(--ease);
+    }
+    .arr:hover {
+      background: rgba(255, 243, 236, 0.22);
+      transform: scale(1.06);
+    }
+    .arr:active {
+      transform: scale(0.96);
+    }
+    .arr svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .strip {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--sc) 18%,
+        #FFFFFF 50%,
+        var(--sc) 82%,
+        transparent 100%
+      );
+      box-shadow:
+        0 0 22px 6px var(--sg),
+        0 0 70px 18px var(--sg);
+      pointer-events: none;
+    }
+
+    /* 4. Story overlay */
+    #story {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .s-icons {
+      position: fixed;
+      left: 4.4vw;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      pointer-events: auto;
+    }
+    .s-ico {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2px solid var(--cream);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .45s var(--ease), color .45s var(--ease), transform .45s var(--ease);
+    }
+    .s-ico svg {
+      width: 24px;
+      height: 24px;
+    }
+    .s-ico.active {
+      background: var(--cream);
+      color: var(--coral);
+      transform: scale(1.08);
+    }
+
+    .s-copy {
+      position: fixed;
+      left: 51.5vw;
+      top: 50%;
+      transform: translateY(-46%);
+      width: min(36vw, 520px);
+      pointer-events: none;
+    }
+
+    .stag-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      transition: filter .5s var(--ease), opacity .5s var(--ease);
+    }
+    .stag-row.blur-out {
+      filter: blur(8px);
+      opacity: 0;
+    }
+    .stag-sq {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--coral);
+      flex-shrink: 0;
+    }
+    .stag-txt {
+      font-family: var(--body);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cocoa);
+    }
+
+    .stitle-wrap {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    h2.stitle {
+      font-family: var(--disp);
+      font-style: italic;
+      font-weight: 900;
+      font-size: clamp(64px, 7.6vw, 118px);
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      color: var(--cocoa);
+      min-height: 1.8em;
+      text-transform: uppercase;
+    }
+    .ph-bars {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease;
+    }
+    .ph-bars.show {
+      opacity: 1;
+    }
+    .ph-bars span {
+      height: 0.56em;
+      font-size: clamp(64px, 7.6vw, 118px);
+      border-radius: 10px;
+      background: rgba(74, 30, 23, 0.18);
+      filter: blur(6px);
+      display: block;
+    }
+    .ph-bars span:first-child { width: 80%; }
+    .ph-bars span:last-child { width: 56%; }
+
+    p.sbody {
+      font-family: var(--body);
+      font-weight: 400;
+      font-size: clamp(15px, 1.25vw, 19px);
+      line-height: 1.6;
+      color: rgba(74, 30, 23, 0.86);
+      transition: filter .5s var(--ease), opacity .5s var(--ease);
+    }
+    p.sbody.blur-out {
+      filter: blur(8px);
+      opacity: 0;
+    }
+
+    /* 5. Empty 805vh scroll track */
+    #track {
+      position: relative;
+      width: 100%;
+      height: 805vh;
+      pointer-events: none;
+    }
+
+    /* Responsive rules */
+    @media (max-width: 820px), (max-aspect-ratio: 1/1) {
+      header.nav {
+        height: 68px;
+      }
+      .logo {
+        font-size: 30px;
+      }
+      .nav-right {
+        right: 20px;
+        gap: 16px;
+      }
+      .menu-text {
+        display: none;
+      }
+      #menuDrawer {
+        right: 20px;
+        top: 64px;
+      }
+      h1.title {
+        left: 20px;
+        top: max(78px, 10vh);
+        font-size: clamp(46px, 13vw, 80px);
+        min-width: calc(100vw - 40px);
+      }
+      .arrows {
+        right: 20px;
+        bottom: 20px;
+      }
+      .arr {
+        width: 48px;
+        height: 48px;
+      }
+      .s-copy {
+        left: 20px;
+        right: 20px;
+        width: auto;
+        top: max(86px, 11vh);
+        transform: none;
+      }
+      h2.stitle, .ph-bars span {
+        font-size: clamp(50px, 13vw, 84px);
+      }
+      p.sbody {
+        font-size: 15px;
+      }
+      .s-icons {
+        left: auto;
+        right: 20px;
+        top: auto;
+        bottom: 22px;
+        transform: none;
+        flex-direction: row;
+        gap: 12px;
+      }
+      .s-ico {
+        width: 44px;
+        height: 44px;
+      }
+      .s-ico svg {
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .logo { font-size: 25px; }
+      .shop-pill { padding: 7px 11px; }
+    }
+
+    @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+      .s-icons {
+        left: 3vw;
+        right: auto;
+        top: 50%;
+        bottom: auto;
+        transform: translateY(-50%);
+        flex-direction: column;
+      }
+      .s-copy {
+        left: 51.5vw;
+        right: auto;
+        width: min(36vw, 520px);
+        top: 50%;
+        transform: translateY(-46%);
+      }
+      h1.title, h2.stitle, .ph-bars span {
+        font-size: clamp(40px, 6vw, 64px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #gl, header.nav, #hero, .s-ico, .stag-row, p.sbody {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gl" aria-label="SUNFIZZ 3D glass bottles"></canvas>
+
+  <header class="nav">
+    <a href="#top" class="logo" id="logoBtn">SUNFIZZ<sup>&trade;</sup></a>
+    <div class="nav-right">
+      <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuDrawer">
+        <span class="menu-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span class="menu-text">MENU</span>
+      </button>
+      <button type="button" class="shop-pill" id="shopBtn">SHOP</button>
+    </div>
+  </header>
+
+  <div id="menuDrawer" role="menu" aria-label="Choose flavour"></div>
+
+  <div id="hero">
+    <h1 class="title" id="heroTitle" aria-live="polite">
+      <span class="title-line">PEACH FIZZ</span>
+    </h1>
+    <div class="arrows">
+      <button type="button" class="arr" id="prevBtn" aria-label="Previous flavour">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+      <button type="button" class="arr" id="nextBtn" aria-label="Next flavour">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+    </div>
+    <div class="strip"></div>
+  </div>
+
+  <div id="story">
+    <div class="s-icons" role="tablist" aria-label="Story chapters">
+      <button type="button" class="s-ico active" data-step="0" aria-label="Real Fruit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+        </svg>
+      </button>
+      <button type="button" class="s-ico" data-step="1" aria-label="Light Fizz">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="15" r="4" />
+          <circle cx="16.5" cy="9.5" r="2.5" />
+          <circle cx="11" cy="6" r="1.5" />
+        </svg>
+      </button>
+      <button type="button" class="s-ico" data-step="2" aria-label="No Sugar Added">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 6c-4 0-7 3.2-7 7.5C5 18 8.5 21 12 21s7-3 7-7.5C19 9.2 16 6 12 6Z" />
+          <path d="M12 6c0-2 1.5-3.5 3.5-3.5" />
+        </svg>
+      </button>
+      <button type="button" class="s-ico" data-step="3" aria-label="Bottle Lineup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="s-copy">
+      <div class="stag-row" id="stagRow">
+        <span class="stag-sq"></span>
+        <span class="stag-txt" id="stagTxt">01 — Fruit</span>
+      </div>
+      <div class="stitle-wrap">
+        <h2 class="stitle" id="sTitle">REAL FRUIT</h2>
+        <div class="ph-bars" id="phBars" aria-hidden="true"><span></span><span></span></div>
+      </div>
+      <p class="sbody" id="sBody">Made with real fruit juice and a splash of sparkling water. Bright, refreshing and naturally delicious.</p>
+    </div>
+  </div>
+
+  <div id="track"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const FLAVOURS = [
+      { name: 'PEACH FIZZ',   liquid: '#F27A3C', cap: '#E25B45', ink: '#E8673E', fruit: 'peach' },
+      { name: 'APRICOT FIZZ', liquid: '#F39A2E', cap: '#E58A2A', ink: '#E8942F', fruit: 'apricot' },
+      { name: 'ROSE FIZZ',    liquid: '#EC6E8F', cap: '#D9567A', ink: '#D9567A', fruit: 'rose petal' },
+      { name: 'BLOOD ORANGE', liquid: '#D63A2C', cap: '#C7332B', ink: '#C7332B', fruit: 'blood orange' },
+      { name: 'MANGO FIZZ',   liquid: '#F4AA2C', cap: '#E39A22', ink: '#E7A229', fruit: 'mango' },
+      { name: 'RASPBERRY',    liquid: '#D6436A', cap: '#C93A5C', ink: '#C93A5C', fruit: 'raspberry' },
+      { name: 'GUAVA FIZZ',   liquid: '#EF7464', cap: '#E2665E', ink: '#E2665E', fruit: 'guava' },
+      { name: 'NECTARINE',    liquid: '#EA5A30', cap: '#D9502F', ink: '#D9502F', fruit: 'nectarine' },
+    ];
+
+    const TILTS = [0.10, -0.15, 0.07, -0.09, 0.14, -0.06, 0.12, -0.13, 0.08, -0.11, 0.15, -0.07, 0.09, -0.14, 0.06, -0.10];
+
+    const STEPS = [
+      {
+        tag: '01 — Fruit',
+        title: 'REAL FRUIT',
+        body: 'Made with real fruit juice and a splash of sparkling water. Bright, refreshing and naturally delicious.',
+      },
+      {
+        tag: '02 — Bubbles',
+        title: 'LIGHT FIZZ',
+        body: 'Fine bubbles, never harsh. A soft sparkle that lifts the fruit instead of hiding it under gas.',
+      },
+      {
+        tag: '03 — Sugar',
+        title: 'NO SUGAR ADDED',
+        body: 'Sweetened only by ripe fruit, with 40% less sugar than classic soda and nothing artificial inside.',
+      },
+    ];
+
+    const SHEET_URL = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261120_070622_93733524-ae88-4030-bcf5-052bfac8f786.png&w=2048&q=90';
+    const BH = 2.43;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Escape closes modal when embedded inside parent
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && window.parent !== window) {
+        window.parent.postMessage('sunfizz:close', '*');
+      }
+      if (e.key === 'ArrowLeft') carTarget -= 1;
+      if (e.key === 'ArrowRight') carTarget += 1;
+    });
+
+    // Populate flavour menu drawer
+    const menuBtn = document.getElementById('menuBtn');
+    const menuDrawer = document.getElementById('menuDrawer');
+    FLAVOURS.forEach((f, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'menu-flav';
+      btn.setAttribute('role', 'menuitem');
+      btn.innerHTML = `<span>${f.name}</span><span class="menu-swatch" style="background:${f.liquid}"></span>`;
+      btn.addEventListener('click', () => {
+        menuDrawer.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        const currentRound = Math.round(carTarget);
+        const mod = ((currentRound % 8) + 8) % 8;
+        let diff = idx - mod;
+        if (diff > 4) diff -= 8;
+        if (diff < -4) diff += 8;
+        carTarget = currentRound + diff;
+        window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+      });
+      menuDrawer.appendChild(btn);
+    });
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = menuDrawer.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', String(open));
+    });
+    window.addEventListener('click', (e) => {
+      if (!menuDrawer.contains(e.target) && e.target !== menuBtn) {
+        menuDrawer.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.getElementById('logoBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+    });
+
+    document.getElementById('shopBtn').addEventListener('click', () => {
+      window.scrollTo({
+        top: document.documentElement.scrollHeight - window.innerHeight,
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+    });
+
+    // Helpers
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+    const easeInOutCubic = (t) => {
+      const x = clamp(t, 0, 1);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+    const easeOutBack = (t, s = 1.15) => {
+      const x = clamp(t, 0, 1) - 1;
+      return 1 + (s + 1) * x * x * x + s * x * x;
+    };
+    const wrap16 = (v) => {
+      let x = ((v % 16) + 16) % 16;
+      if (x > 8) x -= 16;
+      return x;
+    };
+
+    // ================= THREE.JS SETUP =================
+    const canvas = document.getElementById('gl');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    let currentDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    renderer.setPixelRatio(currentDpr);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.autoClear = false;
+
+    const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 10);
+    camera.lookAt(0, 0, 0);
+
+    const VH = 2 * 10 * Math.tan(THREE.MathUtils.degToRad(15)); // 5.35898
+    const scene = new THREE.Scene();
+
+    // Environment PMREM
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color('#2c1b17');
+    const addEnvPlane = (w, h, col, intensity, x, y, z) => {
+      const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(intensity), side: THREE.DoubleSide });
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+      plane.position.set(x, y, z);
+      plane.lookAt(0, 0, 0);
+      envScene.add(plane);
+    };
+    addEnvPlane(1.0, 16, '#ffffff', 7, -5.5, 0, 4.2);
+    addEnvPlane(0.55, 16, '#ffffff', 5, 4.8, 0.5, 3.6);
+    addEnvPlane(0.35, 16, '#fff4ea', 3.5, 1.4, 0, 6.5);
+    addEnvPlane(12, 2.5, '#fff1e6', 2.4, 0, 7.5, 1.5);
+    addEnvPlane(10, 9, '#ff9466', 1.3, 0, -1, -8);
+    addEnvPlane(7, 8, '#ffc6a8', 1.1, -8, -1, -3);
+    addEnvPlane(7, 8, '#ffb08c', 0.9, 8, -1, -2);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(envScene, 0.035).texture;
+    pmrem.dispose();
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    dirLight.position.set(-3, 5, 6);
+    const ambLight = new THREE.AmbientLight(0xffe8dc, 0.35);
+    scene.add(dirLight, ambLight);
+
+    // ================= BACKGROUND SHADER QUAD =================
+    function makeManifestoTex(blurPx) {
+      const c = document.createElement('canvas');
+      c.width = 2048;
+      c.height = 1024;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.save();
+      ctx.filter = `blur(${blurPx}px)`;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'italic 900 410px "Barlow Condensed", Impact, sans-serif';
+      const w1 = ctx.measureText('REAL FRUIT').width;
+      const scale1 = 1880 / Math.max(1, w1);
+      ctx.save();
+      ctx.translate(1024, 340);
+      ctx.scale(scale1, scale1);
+      ctx.fillText('REAL FRUIT', 0, 0);
+      ctx.restore();
+
+      const w2 = ctx.measureText('REAL FIZZ').width;
+      const scale2 = 1880 / Math.max(1, w2);
+      ctx.save();
+      ctx.translate(1024, 710);
+      ctx.scale(scale2, scale2);
+      ctx.fillText('REAL FIZZ', 0, 0);
+      ctx.restore();
+      ctx.restore();
+
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.LinearSRGBColorSpace;
+      t.needsUpdate = true;
+      return t;
+    }
+
+    const bgScene = new THREE.Scene();
+    const bgCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const texManSharp = makeManifestoTex(5);
+    const texManSoft = makeManifestoTex(26);
+
+    const bgUniforms = {
+      uTop: { value: new THREE.Color('#EE9F84') },
+      uBot: { value: new THREE.Color('#F7BBA2') },
+      uGlowCol: { value: new THREE.Color('#FFD8C4') },
+      uGlowPos: { value: new THREE.Vector2(0.5, 0.2) },
+      uGlowAmt: { value: 0.42 },
+      uGlowRad: { value: 2.4 },
+      uClouds: { value: 0 },
+      uFloor: { value: 0 },
+      uManAmt: { value: 0 },
+      uManSharp: { value: 0 },
+      uManShift: { value: 0 },
+      uTxtW: { value: 0.92 },
+      uTxtY: { value: 0.5 },
+      uAspect: { value: window.innerWidth / window.innerHeight },
+      uTime: { value: 0 },
+      uTexSharp: { value: texManSharp },
+      uTexSoft: { value: texManSoft },
+    };
+
+    const bgMat = new THREE.ShaderMaterial({
+      uniforms: bgUniforms,
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: /* glsl */`
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */`
+        varying vec2 vUv;
+        uniform vec3 uTop, uBot, uGlowCol;
+        uniform vec2 uGlowPos;
+        uniform float uGlowAmt, uGlowRad, uClouds, uFloor;
+        uniform float uManAmt, uManSharp, uManShift, uTxtW, uTxtY;
+        uniform float uAspect, uTime;
+        uniform sampler2D uTexSharp, uTexSoft;
+
+        float hash(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          float a = hash(i);
+          float b = hash(i + vec2(1.0, 0.0));
+          float c = hash(i + vec2(0.0, 1.0));
+          float d = hash(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+        }
+
+        float fbm(vec2 p) {
+          float s = 0.0;
+          float a = 0.5;
+          for (int i = 0; i < 5; i++) {
+            s += a * noise(p);
+            p *= 2.02;
+            a *= 0.5;
+          }
+          return s;
+        }
+
+        void main() {
+          vec3 col = mix(uBot, uTop, vUv.y);
+
+          // Radial glow
+          vec2 d = (vUv - uGlowPos) * vec2(uAspect, 1.0);
+          col += uGlowCol * uGlowAmt * exp(-dot(d, d) * uGlowRad);
+
+          // Floor sheen
+          col += uGlowCol * uFloor * smoothstep(0.5, 0.0, vUv.y) * 0.55;
+
+          // Clouds
+          if (uClouds > 0.001) {
+            vec2 cp = vec2(vUv.x * uAspect, vUv.y) * 1.35 + vec2(0.022, 0.011) * uTime;
+            float n = fbm(cp) + fbm(cp * 1.8 - vec2(uTime * 0.01, 0.0)) * 0.32;
+            float cl = smoothstep(0.42, 0.86, n);
+            col = mix(col, vec3(1.0, 0.902, 0.855), cl * 0.5 * uClouds);
+          }
+
+          // Manifesto type
+          if (uManAmt > 0.001) {
+            float txtH = (uTxtW * uAspect) * 0.5;
+            vec2 tuv = vec2(
+              (vUv.x - 0.5 - uManShift) / max(0.001, uTxtW) + 0.5,
+              (vUv.y - uTxtY) / max(0.001, txtH) + 0.5
+            );
+            if (tuv.x >= 0.0 && tuv.x <= 1.0 && tuv.y >= 0.0 && tuv.y <= 1.0) {
+              float s0 = texture2D(uTexSoft, tuv).a;
+              float s1 = texture2D(uTexSharp, tuv).a;
+              float alpha = mix(s0, s1, uManSharp);
+              float tGrain = mix(0.82, 1.18, hash(gl_FragCoord.xy + fract(uTime * 17.3) * 100.0));
+              alpha = clamp(alpha * tGrain, 0.0, 1.0);
+              col = mix(col, vec3(1.0, 0.945, 0.910), alpha * uManAmt * 0.78);
+            }
+          }
+
+          // Global film grain +-0.0225
+          float g = (hash(gl_FragCoord.xy + fract(uTime * 13.7) * 53.0) - 0.5) * 0.045;
+          col += g;
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    bgScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat));
+
+    // ================= GEOMETRIES & SHARED TEXTURES =================
+    // Glass lathe: 112 segments, 140-pt centripetal Catmull-Rom
+    const glassPtsRaw = [
+      [0,0], [0.40,0], [0.485,0.022], [0.515,0.085], [0.52,0.16], [0.52,1.08],
+      [0.524,1.2], [0.517,1.33], [0.47,1.5], [0.385,1.69], [0.295,1.86], [0.24,2.0],
+      [0.217,2.12], [0.21,2.21], [0.226,2.245], [0.229,2.31], [0.214,2.34], [0.18,2.345],
+    ];
+    const glassCurve = new THREE.CatmullRomCurve3(
+      glassPtsRaw.map(([r, y]) => new THREE.Vector3(r, y, 0)),
+      false,
+      'centripetal'
+    );
+    const glassPts = glassCurve.getPoints(139).map((p) => new THREE.Vector2(Math.max(0, p.x), p.y - BH / 2));
+    const glassGeo = new THREE.LatheGeometry(glassPts, 112);
+
+    // Liquid lathe: 96 segments
+    const liqPtsRaw = [
+      [0,0.06], [0.38,0.06], [0.465,0.09], [0.49,0.16], [0.49,1.08],
+      [0.493,1.2], [0.487,1.33], [0.443,1.5], [0.36,1.69], [0.272,1.86],
+      [0.214,2.0], [0.196,2.12], [0.19,2.24], [0,2.24],
+    ];
+    const liqCurve = new THREE.CatmullRomCurve3(
+      liqPtsRaw.map(([r, y]) => new THREE.Vector3(r, y, 0)),
+      false,
+      'centripetal'
+    );
+    const liqPts = liqCurve.getPoints(72).map((p) => new THREE.Vector2(Math.max(0, p.x), p.y - BH / 2));
+    const liquidGeo = new THREE.LatheGeometry(liqPts, 96);
+
+    // Crown cap lathe: 126 segments + 21 crimps below y 2.4
+    const capPtsRaw = [
+      [0,2.425], [0.17,2.425], [0.222,2.415], [0.244,2.39], [0.252,2.36], [0.254,2.3], [0.246,2.285],
+    ];
+    const capPts = capPtsRaw.map(([r, y]) => new THREE.Vector2(r, y));
+    const capGeo = new THREE.LatheGeometry(capPts, 126);
+    const capPos = capGeo.attributes.position;
+    for (let i = 0; i < capPos.count; i++) {
+      const x = capPos.getX(i);
+      const y = capPos.getY(i);
+      const z = capPos.getZ(i);
+      if (y < 2.4) {
+        const phi = Math.atan2(z, x);
+        const factor = 1 + 0.04 * Math.pow(Math.max(0, Math.cos(21 * phi)), 0.7);
+        capPos.setX(i, x * factor);
+        capPos.setZ(i, z * factor);
+      }
+      capPos.setY(i, y - BH / 2);
+    }
+    capGeo.computeVertexNormals();
+
+    // Front label & back label open cylinder geometries
+    const frontArc = (0.94 * 2) / 0.528;
+    const frontLabelGeo = new THREE.CylinderGeometry(0.528, 0.528, 0.94, 64, 1, true, -frontArc / 2, frontArc);
+    const backArc = 2.4;
+    const backLabelGeo = new THREE.CylinderGeometry(0.528, 0.528, 0.88, 64, 1, true, Math.PI - backArc / 2, backArc);
+
+    // Droplet normal map (512^2 seeded 340 radial drops -> normals strength 2.2)
+    function makeDropletNormalTex() {
+      const N = 512;
+      const hBuf = new Float32Array(N * N);
+      let seed = 42197;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      for (let d = 0; d < 340; d++) {
+        const cx = rand() * N;
+        const cy = rand() * N;
+        const r = 2 + Math.pow(rand(), 1.8) * 13;
+        const rSq = r * r;
+        const x0 = Math.floor(cx - r), x1 = Math.ceil(cx + r);
+        const y0 = Math.floor(cy - r), y1 = Math.ceil(cy + r);
+        for (let py = y0; py <= y1; py++) {
+          const dy = py - cy;
+          const wy = ((py % N) + N) % N;
+          for (let px = x0; px <= x1; px++) {
+            const dx = px - cx;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < rSq) {
+              const dist = Math.sqrt(distSq) / r;
+              const h = Math.sqrt(Math.max(0, 1 - dist * dist));
+              const wx = ((px % N) + N) % N;
+              const idx = wy * N + wx;
+              if (h > hBuf[idx]) hBuf[idx] = h;
+            }
+          }
+        }
+      }
+      const c = document.createElement('canvas');
+      c.width = N; c.height = N;
+      const ctx = c.getContext('2d');
+      const img = ctx.createImageData(N, N);
+      const strength = 2.2;
+      for (let y = 0; y < N; y++) {
+        const ym = (y - 1 + N) % N, yp = (y + 1) % N;
+        for (let x = 0; x < N; x++) {
+          const xm = (x - 1 + N) % N, xp = (x + 1) % N;
+          const dx = (hBuf[y * N + xp] - hBuf[y * N + xm]) * strength;
+          const dy = (hBuf[yp * N + x] - hBuf[ym * N + x]) * strength;
+          const invLen = 1 / Math.hypot(dx, dy, 1);
+          const nx = -dx * invLen;
+          const ny = -dy * invLen;
+          const nz = invLen;
+          const o = (y * N + x) * 4;
+          img.data[o]     = Math.round((nx * 0.5 + 0.5) * 255);
+          img.data[o + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+          img.data[o + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+          img.data[o + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 2.4);
+      tex.needsUpdate = true;
+      return tex;
+    }
+    const dropletNormalTex = makeDropletNormalTex();
+
+    // Shared Glass Material (black, Fresnel + specular highlight alpha patch)
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x000000,
+      roughness: 0.04,
+      transparent: true,
+      opacity: 0.07,
+      depthWrite: false,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.05,
+      envMapIntensity: 2.1,
+      ior: 1.5,
+      normalMap: dropletNormalTex,
+      normalScale: new THREE.Vector2(0.42, 0.42),
+    });
+    glassMat.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        /* glsl */`
+        vec3 sfN = normalize( vNormal );
+        vec3 sfV = normalize( vViewPosition );
+        float sfFresnel = pow( 1.0 - clamp( abs( dot( sfN, sfV ) ), 0.0, 1.0 ), 2.2 );
+        float sfSpec = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) );
+        diffuseColor.a = clamp( diffuseColor.a + sfFresnel * 0.3 + smoothstep( 0.22, 1.1, sfSpec ) * 0.9, 0.0, 1.0 );
+        #include <opaque_fragment>
+        `
+      );
+    };
+
+    // Brush banner helper for canvas fallback & back labels
+    function drawBrushBanner(ctx, x, y, w, h, tilt = -0.04) {
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.rotate(tilt);
+      ctx.fillStyle = '#FFF3EC';
+      ctx.beginPath();
+      const hw = w * 0.5, hh = h * 0.5;
+      ctx.moveTo(-hw, -hh + 18);
+      ctx.bezierCurveTo(-hw * 0.4, -hh - 12, hw * 0.4, -hh + 10, hw, -hh + 6);
+      ctx.lineTo(hw - 12, hh - 10);
+      ctx.bezierCurveTo(hw * 0.3, hh + 12, -hw * 0.4, hh - 8, -hw + 8, hh - 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFallbackFrontLabel(flavour) {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 512;
+      const ctx = c.getContext('2d');
+      drawBrushBanner(ctx, 48, 86, 928, 340, -0.055);
+      ctx.save();
+      ctx.translate(512, 256);
+      ctx.rotate(-0.055);
+      ctx.translate(-512, -256);
+      ctx.fillStyle = flavour.ink;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'italic 900 230px "Barlow Condensed", Impact, sans-serif';
+      ctx.fillText('SUNFIZZ', 512, 232);
+      ctx.font = 'italic 800 64px "Barlow Condensed", Impact, sans-serif';
+      ctx.fillText(flavour.name, 512, 344);
+      ctx.restore();
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.needsUpdate = true;
+      return t;
+    }
+
+    function drawBackLabelTex(flavour) {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 700;
+      const ctx = c.getContext('2d');
+      drawBrushBanner(ctx, 74, 34, 876, 636, 0.0);
+
+      ctx.fillStyle = flavour.ink;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'italic 900 104px "Barlow Condensed", Impact, sans-serif';
+      ctx.fillText('SUNFIZZ', 512, 108);
+      ctx.font = 'italic 800 30px "Barlow Condensed", Impact, sans-serif';
+      ctx.fillText('SPARKLING FRUIT SODA', 512, 152);
+
+      const rows = [
+        { y: 175, title: 'REAL FRUIT', detail: `18% ${flavour.fruit} juice, never from concentrate`, icon: 'leaf' },
+        { y: 325, title: 'LIGHT FIZZ', detail: 'Fine bubbles, a soft natural sparkle', icon: 'bubbles' },
+        { y: 475, title: 'NO SUGAR ADDED', detail: '4.2 g sugar per 100 ml, all from fruit', icon: 'fruit' },
+      ];
+
+      rows.forEach((r) => {
+        const cx = 150 + 70;
+        const cy = r.y + 70;
+        ctx.strokeStyle = flavour.ink;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 40, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Simple icon stroke
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (r.icon === 'leaf') {
+          ctx.beginPath();
+          ctx.moveTo(-12, 12);
+          ctx.quadraticCurveTo(-14, -14, 14, -14);
+          ctx.quadraticCurveTo(14, 14, -12, 12);
+          ctx.moveTo(-12, 12);
+          ctx.lineTo(6, -6);
+          ctx.stroke();
+        } else if (r.icon === 'bubbles') {
+          ctx.beginPath();
+          ctx.arc(-5, 6, 9, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(9, -6, 6, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(-6, -11, 3.5, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 4, 13, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, -9);
+          ctx.quadraticCurveTo(4, -16, 10, -14);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = flavour.ink;
+        ctx.font = 'italic 800 60px "Barlow Condensed", Impact, sans-serif';
+        ctx.fillText(r.title, 150 + 135, r.y + 52);
+
+        ctx.fillStyle = '#4A1E17';
+        ctx.font = '500 25px "Manrope", system-ui, sans-serif';
+        ctx.fillText(r.detail, 150 + 135, r.y + 104);
+      });
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#4A1E17';
+      ctx.font = '500 24px "Manrope", system-ui, sans-serif';
+      ctx.fillText('330 ml \u00b7 92 kcal \u00b7 best served cold', 512, 650);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // Back-label row sweep shader uniforms (applied on active flavour set)
+    const rowShaderState = {
+      uSweep: { value: new THREE.Vector3(0, 0, 0) },
+      uDim: { value: new THREE.Vector3(0, 0, 0) },
+      uStreakPos: { value: -1 },
+      uStreakAmt: { value: 0 },
+      uCream: { value: new THREE.Color('#FFF3EC') },
+    };
+
+    function patchBackLabelMaterial(mat) {
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uSweep = rowShaderState.uSweep;
+        shader.uniforms.uDim = rowShaderState.uDim;
+        shader.uniforms.uStreakPos = rowShaderState.uStreakPos;
+        shader.uniforms.uStreakAmt = rowShaderState.uStreakAmt;
+        shader.uniforms.uCream = rowShaderState.uCream;
+
+        shader.fragmentShader =
+          /* glsl */`
+          uniform vec3 uSweep;
+          uniform vec3 uDim;
+          uniform float uStreakPos;
+          uniform float uStreakAmt;
+          uniform vec3 uCream;
+          ` + shader.fragmentShader;
+
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          /* glsl */`
+          #include <map_fragment>
+          #ifdef USE_MAP
+            float rowBand0 = smoothstep(0.54, 0.56, vMapUv.y) * smoothstep(0.76, 0.74, vMapUv.y);
+            float rowBand1 = smoothstep(0.325, 0.345, vMapUv.y) * smoothstep(0.545, 0.525, vMapUv.y);
+            float rowBand2 = smoothstep(0.11, 0.13, vMapUv.y) * smoothstep(0.33, 0.31, vMapUv.y);
+
+            float featherX = smoothstep(0.12, 0.30, vMapUv.x) * smoothstep(0.90, 0.72, vMapUv.x);
+            float luma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+            float isPaper = smoothstep(0.72, 0.90, luma);
+
+            float sw0 = rowBand0 * featherX * (1.0 - smoothstep(mix(0.12, 0.90, uSweep.x) - 0.03, mix(0.12, 0.90, uSweep.x), vMapUv.x)) * step(0.001, uSweep.x);
+            float sw1 = rowBand1 * featherX * (1.0 - smoothstep(mix(0.12, 0.90, uSweep.y) - 0.03, mix(0.12, 0.90, uSweep.y), vMapUv.x)) * step(0.001, uSweep.y);
+            float sw2 = rowBand2 * featherX * (1.0 - smoothstep(mix(0.12, 0.90, uSweep.z) - 0.03, mix(0.12, 0.90, uSweep.z), vMapUv.x)) * step(0.001, uSweep.z);
+            float activeMask = clamp(sw0 + sw1 + sw2, 0.0, 1.0);
+
+            // Highlight only light paper toward white, deepen ink slightly
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), activeMask * isPaper * 0.85);
+            diffuseColor.rgb *= (1.0 - activeMask * (1.0 - isPaper) * 0.25);
+
+            // Dim inactive rows toward cream
+            float dimMask = clamp(rowBand0 * uDim.x + rowBand1 * uDim.y + rowBand2 * uDim.z, 0.0, 1.0);
+            diffuseColor.rgb = mix(diffuseColor.rgb, uCream, dimMask * 0.66);
+
+            // Diagonal white light streak on active row paper
+            if (uStreakAmt > 0.001) {
+              float diag = vMapUv.x + (vMapUv.y - 0.5) * 0.35;
+              float streak = exp(-pow((diag - uStreakPos) * 14.0, 2.0));
+              float activeRowAny = clamp(rowBand0 * step(0.01, uSweep.x) + rowBand1 * step(0.01, uSweep.y) + rowBand2 * step(0.01, uSweep.z), 0.0, 1.0);
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), streak * activeRowAny * isPaper * uStreakAmt);
+            }
+          #endif
+          `
+        );
+      };
+    }
+
+    // Build 16 bottle instances (each flavour appears twice)
+    const bottles = [];
+    const bottlePickMeshes = [];
+    const flavourMats = FLAVOURS.map((flavour) => {
+      const liqBase = new THREE.Color(flavour.liquid);
+      const liqMat = new THREE.MeshPhysicalMaterial({
+        color: liqBase.clone(),
+        emissive: liqBase.clone(),
+        emissiveIntensity: 0.42,
+        roughness: 0.22,
+        clearcoat: 0.7,
+      });
+      const capMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(flavour.cap),
+        metalness: 0.55,
+        roughness: 0.32,
+      });
+      const frontMat = new THREE.MeshPhysicalMaterial({
+        map: drawFallbackFrontLabel(flavour),
+        alphaTest: 0.5,
+        roughness: 0.55,
+        clearcoat: 0.25,
+      });
+      const backMat = new THREE.MeshPhysicalMaterial({
+        map: drawBackLabelTex(flavour),
+        alphaTest: 0.5,
+        roughness: 0.55,
+        clearcoat: 0.25,
+      });
+      patchBackLabelMaterial(backMat);
+      return { flavour, liqBase, liqMat, capMat, frontMat, backMat };
+    });
+
+    for (let i = 0; i < 16; i++) {
+      const fIdx = i % 8;
+      // Clone material lighting multipliers per bottle so side bottles can dim independently
+      const src = flavourMats[fIdx];
+      const liqMat = src.liqMat.clone();
+      const capMat = src.capMat.clone();
+      const frontMat = src.frontMat.clone();
+      const backMat = src.backMat.clone();
+      patchBackLabelMaterial(backMat);
+
+      const group = new THREE.Group();
+      const glassMesh = new THREE.Mesh(glassGeo, glassMat);
+      glassMesh.userData.instanceIdx = i;
+      glassMesh.renderOrder = 3;
+
+      const liqMesh = new THREE.Mesh(liquidGeo, liqMat);
+      liqMesh.renderOrder = 1;
+
+      const capMesh = new THREE.Mesh(capGeo, capMat);
+      capMesh.renderOrder = 2;
+
+      const frontMesh = new THREE.Mesh(frontLabelGeo, frontMat);
+      frontMesh.position.y = 0.6 + 0.94 / 2 - BH / 2;
+      frontMesh.renderOrder = 4;
+
+      const backMesh = new THREE.Mesh(backLabelGeo, backMat);
+      backMesh.position.y = 0.62 + 0.88 / 2 - BH / 2;
+      backMesh.renderOrder = 4;
+
+      group.add(liqMesh, capMesh, glassMesh, frontMesh, backMesh);
+      scene.add(group);
+      bottlePickMeshes.push(glassMesh);
+      bottles.push({
+        idx: i,
+        fIdx,
+        group,
+        glassMesh,
+        liqBase: src.liqBase,
+        liqMat,
+        capMat,
+        frontMat,
+        backMat,
+      });
+    }
+
+    // Hero disc (cylinder + additive torus ring + radial glow plane)
+    const discGroup = new THREE.Group();
+    const discCyl = new THREE.Mesh(
+      new THREE.CylinderGeometry(1, 1, 0.05, 64),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false })
+    );
+    const torusMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color('#E25B45').lerp(new THREE.Color('#ffffff'), 0.25).multiplyScalar(1.5),
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const discTorus = new THREE.Mesh(new THREE.TorusGeometry(1, 0.007, 16, 96), torusMat);
+    discTorus.rotation.x = Math.PI / 2;
+    discTorus.position.y = 0.025;
+
+    function makeRadialGlowTex() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+      g.addColorStop(0, 'rgba(255,255,255,0.65)');
+      g.addColorStop(0.45, 'rgba(255,255,255,0.18)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    }
+    const glowPlaneMat = new THREE.MeshBasicMaterial({
+      map: makeRadialGlowTex(),
+      color: new THREE.Color('#E25B45'),
+      transparent: true,
+      opacity: 0.55,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const glowPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.1), glowPlaneMat);
+    glowPlane.rotation.x = -Math.PI / 2 + 0.14;
+    glowPlane.position.y = -0.02;
+    discGroup.add(discCyl, discTorus, glowPlane);
+    scene.add(discGroup);
+
+    // Row glow cylinder attached dynamically to centre story bottle
+    function makeFeatheredGlowTex() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 128;
+      const ctx = c.getContext('2d');
+      const img = ctx.createImageData(256, 128);
+      for (let y = 0; y < 128; y++) {
+        const vy = Math.sin((y / 127) * Math.PI);
+        for (let x = 0; x < 256; x++) {
+          const vx = Math.sin((x / 255) * Math.PI);
+          const a = Math.round(Math.pow(vx * vy, 1.2) * 255);
+          const o = (y * 256 + x) * 4;
+          img.data[o] = 255; img.data[o + 1] = 255; img.data[o + 2] = 255; img.data[o + 3] = a;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      return new THREE.CanvasTexture(c);
+    }
+    const rowGlowMat = new THREE.MeshBasicMaterial({
+      map: makeFeatheredGlowTex(),
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const rowGlowMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.544, 0.544, 0.3, 48, 1, true, Math.PI - 1.05, 2.1),
+      rowGlowMat
+    );
+    rowGlowMesh.renderOrder = 5;
+    scene.add(rowGlowMesh);
+
+    // ================= STATE & TIMELINE =================
+    let scrollYSmoothed = 0;
+    let scrollV = 0;
+    let car = 0;
+    let carTarget = 0;
+    let carV = 0;
+    let currentFlavourIdx = 0;
+    let activeBottleInstance = 0;
+
+    // Title roll animation
+    const heroEl = document.getElementById('hero');
+    const storyEl = document.getElementById('story');
+    const heroTitle = document.getElementById('heroTitle');
+    let titleDirection = 1;
+    function rollTitle(newText, dir) {
+      const oldSpan = heroTitle.querySelector('.title-line:last-child');
+      const nextSpan = document.createElement('span');
+      nextSpan.className = 'title-line';
+      nextSpan.textContent = newText;
+      const enterStart = dir >= 0 ? '105%' : '-105%';
+      const exitEnd = dir >= 0 ? '-105%' : '105%';
+
+      nextSpan.style.transform = `translateY(${enterStart})`;
+      nextSpan.style.opacity = '0';
+      heroTitle.appendChild(nextSpan);
+      nextSpan.getBoundingClientRect();
+
+      const dur = reducedMotion ? '0.01ms' : '0.62s';
+      nextSpan.style.transition = `transform ${dur} var(--ease), opacity ${dur} var(--ease)`;
+      nextSpan.style.transform = 'translateY(0%)';
+      nextSpan.style.opacity = '1';
+
+      if (oldSpan) {
+        oldSpan.style.transition = `transform ${dur} var(--ease), opacity ${dur} var(--ease)`;
+        oldSpan.style.transform = `translateY(${exitEnd})`;
+        oldSpan.style.opacity = '0';
+        setTimeout(() => oldSpan.remove(), 660);
+      }
+    }
+
+    // Story copy decode reveal
+    const stagRow = document.getElementById('stagRow');
+    const stagTxt = document.getElementById('stagTxt');
+    const sTitle = document.getElementById('sTitle');
+    const phBars = document.getElementById('phBars');
+    const sBody = document.getElementById('sBody');
+    const sIcons = document.querySelectorAll('.s-ico');
+    let activeStoryStep = 0;
+    let lastShownStep = 0;
+    let streakTimer = 10;
+    let decodeTimer = null;
+
+    sIcons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const st = Number(btn.dataset.step);
+        if (st === 3) {
+          window.scrollTo({
+            top: document.documentElement.scrollHeight - window.innerHeight,
+            behavior: reducedMotion ? 'auto' : 'smooth',
+          });
+          return;
+        }
+        const targetY = (0.75 + ((st + 0.5) / 3) * 2.55) * window.innerHeight;
+        window.scrollTo({ top: targetY, behavior: reducedMotion ? 'auto' : 'smooth' });
+      });
+    });
+
+    function triggerStoryStep(stepIdx) {
+      if (stepIdx === lastShownStep) return;
+      lastShownStep = stepIdx;
+      streakTimer = 0;
+
+      sIcons.forEach((btn, idx) => btn.classList.toggle('active', idx === stepIdx));
+      const data = STEPS[stepIdx];
+      if (reducedMotion) {
+        stagTxt.textContent = data.tag;
+        sTitle.textContent = data.title;
+        sBody.textContent = data.body;
+        return;
+      }
+
+      clearInterval(decodeTimer);
+      stagRow.classList.add('blur-out');
+      sBody.classList.add('blur-out');
+      phBars.classList.add('show');
+      sTitle.style.opacity = '0';
+
+      setTimeout(() => {
+        stagTxt.textContent = data.tag;
+        stagRow.classList.remove('blur-out');
+        sTitle.style.opacity = '1';
+        phBars.classList.remove('show');
+
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        const targetStr = data.title;
+        const start = performance.now();
+        decodeTimer = setInterval(() => {
+          const p = clamp((performance.now() - start) / 520, 0, 1);
+          const resolved = Math.floor(p * targetStr.length);
+          let out = '';
+          for (let i = 0; i < targetStr.length; i++) {
+            if (targetStr[i] === ' ') out += ' ';
+            else if (i < resolved) out += targetStr[i];
+            else out += chars[Math.floor(Math.random() * chars.length)];
+          }
+          sTitle.textContent = out;
+          if (p >= 1) {
+            clearInterval(decodeTimer);
+            sTitle.textContent = targetStr;
+          }
+        }, 28);
+
+        setTimeout(() => {
+          sBody.textContent = data.body;
+          sBody.classList.remove('blur-out');
+        }, 160);
+      }, 230);
+    }
+
+    // ================= CAROUSEL INPUT (DRAG, CLICK, WHEEL, ARROWS) =================
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let hoveredInstance = -1;
+    let dragActive = false;
+    let dragMoved = 0;
+    let dragStartX = 0;
+    let lastDragX = 0;
+    let lastDragTime = 0;
+    let dragVelSlots = 0;
+    let wheelTimer = null;
+
+    document.getElementById('prevBtn').addEventListener('click', () => { titleDirection = -1; carTarget -= 1; });
+    document.getElementById('nextBtn').addEventListener('click', () => { titleDirection = 1; carTarget += 1; });
+
+    function getLayoutK() {
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      return smoothstep(0.72, 1.25, aspect);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const Y = scrollYSmoothed / Math.max(1, window.innerHeight);
+      if (Y > 0.35) return;
+      dragActive = true;
+      dragMoved = 0;
+      dragStartX = lastDragX = e.clientX;
+      lastDragTime = performance.now();
+      dragVelSlots = 0;
+      document.body.classList.add('dragging');
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      if (!dragActive) return;
+      const now = performance.now();
+      const dx = e.clientX - lastDragX;
+      const dtSec = Math.max(0.004, (now - lastDragTime) / 1000);
+      dragMoved += Math.abs(dx);
+      const k = getLayoutK();
+      const stepPx = lerp(0.36, 0.15, k) * window.innerWidth;
+      const dSlot = -dx / Math.max(40, stepPx);
+
+      carTarget += dSlot;
+      car = carTarget;
+      const instVel = dSlot / dtSec;
+      dragVelSlots = clamp(lerp(dragVelSlots, instVel, 0.35), -14, 14);
+      titleDirection = dragVelSlots >= 0 ? 1 : -1;
+
+      lastDragX = e.clientX;
+      lastDragTime = now;
+    });
+
+    const endCanvasDrag = (e) => {
+      if (!dragActive) return;
+      dragActive = false;
+      document.body.classList.remove('dragging');
+      const restMs = performance.now() - lastDragTime;
+      if (dragMoved < 6) {
+        // Raycast click to centre side bottle
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(bottlePickMeshes, false);
+        if (hits.length > 0) {
+          const hitIdx = hits[0].object.userData.instanceIdx;
+          const d = wrap16(hitIdx - Math.round(car));
+          if (Math.abs(d) > 0.1) {
+            titleDirection = d >= 0 ? 1 : -1;
+            carTarget = Math.round(car) + d;
+          }
+        }
+      } else {
+        const v = restMs > 90 ? 0 : dragVelSlots;
+        if (Math.abs(v) > 0.1) titleDirection = v > 0 ? 1 : -1;
+        carTarget = Math.round(car + v * 0.22);
+      }
+    };
+    window.addEventListener('pointerup', endCanvasDrag);
+    window.addEventListener('pointercancel', endCanvasDrag);
+
+    window.addEventListener('wheel', (e) => {
+      const Y = scrollYSmoothed / Math.max(1, window.innerHeight);
+      if (Y <= 0.35 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) {
+        const deltaSlot = e.deltaX / 220;
+        titleDirection = deltaSlot >= 0 ? 1 : -1;
+        carTarget += deltaSlot;
+        clearTimeout(wheelTimer);
+        wheelTimer = setTimeout(() => {
+          carTarget = Math.round(carTarget);
+        }, 130);
+      }
+    }, { passive: true });
+
+    // ================= SHEET LOADING & PRECOMPILE =================
+    let readyFlag = false;
+    let introElapsed = reducedMotion ? 1.9 : 0;
+    let introUiDone = false;
+
+    function loadLabelSheet() {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          for (let i = 0; i < 8; i++) {
+            const col = i % 2;
+            const row = Math.floor(i / 2);
+            const c = document.createElement('canvas');
+            c.width = 1024; c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, col * 1024, row * 512, 1024, 512, 0, 0, 1024, 512);
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 4;
+            tex.needsUpdate = true;
+
+            flavourMats[i].frontMat.map = tex;
+            flavourMats[i].frontMat.needsUpdate = true;
+            bottles.forEach((b) => {
+              if (b.fIdx === i) {
+                b.frontMat.map = tex;
+                b.frontMat.needsUpdate = true;
+              }
+            });
+          }
+          resolve();
+        };
+        img.onerror = () => resolve();
+        img.src = SHEET_URL;
+      });
+    }
+
+    async function boot() {
+      const fontPromise = Promise.race([
+        Promise.all([
+          document.fonts.load('italic 900 40px "Barlow Condensed"'),
+          document.fonts.load('italic 800 40px "Barlow Condensed"'),
+          document.fonts.ready,
+        ]).catch(() => {}),
+        new Promise((r) => setTimeout(r, 2500)),
+      ]);
+      const sheetPromise = Promise.race([
+        loadLabelSheet(),
+        new Promise((r) => setTimeout(r, 5000)),
+      ]);
+
+      await Promise.all([fontPromise, sheetPromise]);
+
+      // Refresh canvas typography textures now that fonts are ready
+      bgUniforms.uTexSharp.value = makeManifestoTex(5);
+      bgUniforms.uTexSoft.value = makeManifestoTex(26);
+      texManSharp.dispose();
+      texManSoft.dispose();
+      FLAVOURS.forEach((flavour, i) => {
+        const refreshedBackTex = drawBackLabelTex(flavour);
+        flavourMats[i].backMat.map = refreshedBackTex;
+        flavourMats[i].backMat.needsUpdate = true;
+        bottles.forEach((b) => {
+          if (b.fIdx === i) {
+            b.backMat.map = refreshedBackTex;
+            b.backMat.needsUpdate = true;
+          }
+        });
+      });
+
+      // Precompile shaders
+      renderer.compile(bgScene, bgCam);
+      renderer.compile(scene, camera);
+
+      readyFlag = true;
+      document.body.classList.add('ready');
+      if (reducedMotion) {
+        introUiDone = true;
+        document.body.classList.add('intro-ui');
+      }
+    }
+    boot();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      bgUniforms.uAspect.value = camera.aspect;
+    });
+
+    // Color state for disc / strip cross-fade
+    const curAccent = new THREE.Color(FLAVOURS[0].cap);
+    const curLiquid = new THREE.Color(FLAVOURS[0].liquid);
+    const colWhite = new THREE.Color('#ffffff');
+
+    // Phase colours
+    const PAL = {
+      hero: { top: new THREE.Color('#EE9F84'), bot: new THREE.Color('#F7BBA2'), glow: new THREE.Color('#FFD8C4'), pos: [0.5, 0.2], amt: 0.42, rad: 2.4, cl: 0, fl: 0 },
+      story: { top: new THREE.Color('#F6B8A0'), bot: new THREE.Color('#F09C7F'), glow: new THREE.Color('#FFE6D8'), pos: [0.36, 0.5], amt: 0.5, rad: 1.6, cl: 0, fl: 0 },
+      manifesto: { top: new THREE.Color('#F29A87'), bot: new THREE.Color('#E7806E'), glow: new THREE.Color('#FFD2C2'), pos: [0.5, 0.42], amt: 0.45, rad: 1.8, cl: 1, fl: 0 },
+      lineup: { top: new THREE.Color('#3E150E'), bot: new THREE.Color('#250A06'), glow: new THREE.Color('#7A2E1A'), pos: [0.3, 0.05], amt: 0, rad: 2.0, cl: 0, fl: 1 },
+    };
+
+    // Adaptive DPR monitor
+    let frameTimes = [];
+    let lowCapUntil = 0;
+    let climbTimer = 0;
+
+    // Back-label row centers in bottle local Y (bottom = -BH/2)
+    // Back label spans y 0.62 to 1.50 (height 0.88). Canvas y 175..315 (row 0), 325..465 (row 1), 475..615 (row 2) out of 700
+    const rowLocalYs = [
+      (0.62 + 0.88 * (1 - 245 / 700)) - BH / 2,
+      (0.62 + 0.88 * (1 - 395 / 700)) - BH / 2,
+      (0.62 + 0.88 * (1 - 545 / 700)) - BH / 2,
+    ];
+
+    let lastTime = performance.now();
+    const tmpV = new THREE.Vector3();
+
+    function tick(now) {
+      requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const tSec = now * 0.001;
+
+      // Adaptive DPR check
+      frameTimes.push(dt * 1000);
+      if (frameTimes.length > 30) frameTimes.shift();
+      const avgMs = frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length;
+      if (avgMs > 19.5 && currentDpr > 0.7 && frameTimes.length === 30) {
+        currentDpr = Math.max(0.7, +(currentDpr - 0.15).toFixed(2));
+        renderer.setPixelRatio(currentDpr);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        lowCapUntil = now + 8000;
+        frameTimes.length = 0;
+      } else if (now > lowCapUntil && avgMs < 17.3 && currentDpr < Math.min(window.devicePixelRatio || 1, 1.5)) {
+        climbTimer += dt;
+        if (climbTimer >= 1.2) {
+          climbTimer = 0;
+          currentDpr = Math.min(Math.min(window.devicePixelRatio || 1, 1.5), +(currentDpr + 0.05).toFixed(2));
+          renderer.setPixelRatio(currentDpr);
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+      }
+
+      // Intro progression
+      if (readyFlag && introElapsed < 1.9) {
+        introElapsed = Math.min(1.9, introElapsed + dt);
+      }
+      const introNorm = clamp(introElapsed / 1.9, 0, 1);
+      if (!introUiDone && introNorm >= 0.7) {
+        introUiDone = true;
+        document.body.classList.add('intro-ui');
+      }
+
+      // Scroll spring at 240 Hz substeps
+      const targetScroll = window.scrollY || document.documentElement.scrollTop || 0;
+      const omega = reducedMotion ? 40 : 5.6;
+      const subSteps = Math.max(1, Math.ceil(dt * 240));
+      const subDt = dt / subSteps;
+      for (let i = 0; i < subSteps; i++) {
+        const accel = (targetScroll - scrollYSmoothed) * (omega * omega) - 2 * omega * scrollV;
+        scrollV += accel * subDt;
+        scrollYSmoothed += scrollV * subDt;
+      }
+      const vhPx = Math.max(1, window.innerHeight);
+      const Y = scrollYSmoothed / vhPx;
+
+      // Timeline segments
+      const a = easeInOutCubic(clamp(Y / 0.75, 0, 1));
+      const s = clamp((Y - 0.75) / 2.55, 0, 1);
+      const b = easeInOutCubic(clamp((Y - 3.3) / 0.65, 0, 1));
+      const m = clamp((Y - 3.95) / 1.05, 0, 1);
+      const c = easeInOutCubic(clamp((Y - 5.0) / 0.7, 0, 1));
+      const l = clamp((Y - 5.7) / 1.35, 0, 1);
+
+      // Carousel spring (k = 46)
+      if (!dragActive) {
+        const carOmega = Math.sqrt(46);
+        const cAcc = (carTarget - car) * 46 - 2 * carOmega * carV;
+        carV += cAcc * dt;
+        car += carV * dt;
+      } else {
+        carV = 0;
+      }
+
+      // Active centre bottle
+      const centerSlot = Math.round(car);
+      const centerIdx = ((centerSlot % 16) + 16) % 16;
+      const fIdx = centerIdx % 8;
+      if (Y < 0.75) {
+        activeBottleInstance = centerIdx;
+        if (fIdx !== currentFlavourIdx) {
+          currentFlavourIdx = fIdx;
+          rollTitle(FLAVOURS[fIdx].name, titleDirection);
+        }
+      }
+      const activeFlavour = FLAVOURS[bottles[activeBottleInstance].fIdx];
+
+      // Smoothly update strip + disc colours
+      const cLerp = 1 - Math.exp(-4 * dt);
+      curAccent.lerp(new THREE.Color(activeFlavour.cap), cLerp);
+      curLiquid.lerp(new THREE.Color(activeFlavour.liquid), cLerp);
+      document.documentElement.style.setProperty('--sc', `#${curAccent.getHexString()}`);
+      document.documentElement.style.setProperty('--sg', `#${curLiquid.getHexString()}`);
+      torusMat.color.copy(curAccent).lerp(colWhite, 0.25).multiplyScalar(1.5);
+      glowPlaneMat.color.copy(curAccent);
+
+      // Overlay opacities
+      const heroOp = introNorm >= 0.75 ? (1 - smoothstep(0.02, 0.35, Y)) : 0;
+      heroEl.style.opacity = heroOp.toFixed(3);
+      heroEl.style.visibility = heroOp < 0.01 ? 'hidden' : 'visible';
+
+      const storyOp = smoothstep(0.5, 0.8, Y) * (1 - smoothstep(3.3, 3.55, Y));
+      storyEl.style.opacity = storyOp.toFixed(3);
+      storyEl.style.visibility = storyOp < 0.01 ? 'hidden' : 'visible';
+
+      // Layout constants
+      const aspect = window.innerWidth / vhPx;
+      const W = VH * aspect;
+      const k = smoothstep(0.72, 1.25, aspect);
+
+      // Update Background Uniforms
+      const curTop = PAL.hero.top.clone().lerp(PAL.story.top, a).lerp(PAL.manifesto.top, b).lerp(PAL.lineup.top, c);
+      const curBot = PAL.hero.bot.clone().lerp(PAL.story.bot, a).lerp(PAL.manifesto.bot, b).lerp(PAL.lineup.bot, c);
+      const curGlow = PAL.hero.glow.clone().lerp(PAL.story.glow, a).lerp(PAL.manifesto.glow, b).lerp(PAL.lineup.glow, c);
+      const gPx = lerp(lerp(lerp(PAL.hero.pos[0], PAL.story.pos[0], a), PAL.manifesto.pos[0], b), PAL.lineup.pos[0], c);
+      const gPy = lerp(lerp(lerp(PAL.hero.pos[1], PAL.story.pos[1], a), PAL.manifesto.pos[1], b), PAL.lineup.pos[1], c);
+      const gAmt = lerp(lerp(lerp(PAL.hero.amt, PAL.story.amt, a), PAL.manifesto.amt, b), PAL.lineup.amt, c);
+      const gRad = lerp(lerp(lerp(PAL.hero.rad, PAL.story.rad, a), PAL.manifesto.rad, b), PAL.lineup.rad, c);
+
+      bgUniforms.uTop.value.copy(curTop);
+      bgUniforms.uBot.value.copy(curBot);
+      bgUniforms.uGlowCol.value.copy(curGlow);
+      bgUniforms.uGlowPos.value.set(gPx, gPy);
+      bgUniforms.uGlowAmt.value = gAmt;
+      bgUniforms.uGlowRad.value = gRad;
+      bgUniforms.uClouds.value = b * (1 - c);
+      bgUniforms.uFloor.value = c;
+      bgUniforms.uManAmt.value = b * (1 - c);
+      bgUniforms.uManSharp.value = easeOutCubic(m) * 0.62;
+      bgUniforms.uManShift.value = (m - 0.5) * 0.03;
+      bgUniforms.uTxtW.value = lerp(1.02, 0.92, k);
+      bgUniforms.uTxtY.value = lerp(0.47, 0.5, k);
+      bgUniforms.uTime.value = tSec;
+
+      // Hover detection on Hero
+      hoveredInstance = -1;
+      if (Y < 0.35 && !dragActive) {
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(bottlePickMeshes, false);
+        if (hits.length > 0) {
+          hoveredInstance = hits[0].object.userData.instanceIdx;
+          const dHover = wrap16(hoveredInstance - centerSlot);
+          canvas.style.cursor = Math.abs(dHover) > 0.1 ? 'pointer' : 'grab';
+        } else {
+          canvas.style.cursor = 'grab';
+        }
+      } else if (!dragActive) {
+        canvas.style.cursor = 'default';
+      }
+
+      // Story step & back-label shader uniforms
+      const rawStep = clamp(Math.floor(3 * s), 0, 2);
+      if (s >= 0.11 && Y < 3.4) {
+        activeStoryStep = rawStep;
+        triggerStoryStep(rawStep);
+      }
+      streakTimer += dt;
+      const streakNorm = clamp(streakTimer / 0.95, 0, 1);
+      rowShaderState.uStreakPos.value = lerp(-0.15, 1.15, easeOutCubic(streakNorm));
+      rowShaderState.uStreakAmt.value = (streakTimer < 0.95 && Y >= 0.75 && Y < 3.35) ? Math.sin(Math.PI * streakNorm) * 0.6 : 0;
+
+      const sweepArr = [rowShaderState.uSweep.value.x, rowShaderState.uSweep.value.y, rowShaderState.uSweep.value.z];
+      const dimArr = [rowShaderState.uDim.value.x, rowShaderState.uDim.value.y, rowShaderState.uDim.value.z];
+      const dimEase = 1 - Math.exp(-7 * dt);
+      const isHighlight = s >= 0.11 && Y < 3.35;
+
+      for (let r = 0; r < 3; r++) {
+        const targetS = (isHighlight && r === activeStoryStep) ? 1 : 0;
+        const rate = targetS > sweepArr[r] ? (1 / 0.6) : (1.4 / 0.6);
+        sweepArr[r] = clamp(sweepArr[r] + Math.sign(targetS - sweepArr[r]) * Math.min(Math.abs(targetS - sweepArr[r]), rate * dt), 0, 1);
+        const targetD = (isHighlight && r !== activeStoryStep) ? 1 : 0;
+        dimArr[r] += (targetD - dimArr[r]) * dimEase;
+      }
+      rowShaderState.uSweep.value.set(easeInOutCubic(sweepArr[0]), easeInOutCubic(sweepArr[1]), easeInOutCubic(sweepArr[2]));
+      rowShaderState.uDim.value.set(dimArr[0], dimArr[1], dimArr[2]);
+
+      // Hero bottle metrics
+      const hc = Math.min(lerp(0.38, 0.5, k) * VH, lerp(0.36, 0.2, k) * W * BH / 1.04) / BH;
+      const heroBaseY = lerp(-0.3, -0.35, k) * VH;
+      const s1 = lerp(0.36, 0.15, k);
+      const s2 = lerp(0.25, 0.104, k);
+
+      // Disc transform
+      const discScale = hc * 1.25;
+      const discY = heroBaseY - a * 1.8 - (1 - easeOutCubic(introNorm)) * 0.75 * VH;
+      discGroup.position.set(0, discY, 0);
+      discGroup.scale.set(hc * 1.25, hc * 1.2, hc * 1.25);
+      discGroup.visible = a < 0.99;
+
+      // Story metrics
+      const stStartScale = (lerp(0.9, 1.08, k) * VH) / BH;
+      const stStartX = lerp(0, -0.17, k) * W;
+      const stStartTopY = lerp(0.15, 0.44, k) * VH;
+      const stStartRotZ = lerp(0.12, 0.3, k);
+      const stCloseScale = Math.min(stStartScale * lerp(1.25, 1.22, k), (lerp(0.78, 0.36, k) * W) / 1.04);
+      const stCloseX = lerp(0, -0.165, k) * W;
+      const stRowTargetY = lerp(-0.19, 0, k) * VH;
+
+      const turn = easeInOutCubic(clamp(s / 0.12, 0, 1));
+      const frac3s = (3 * s) - Math.floor(3 * s);
+      const fRow = Math.min(2, Math.floor(3 * s) + smoothstep(0.6, 1.0, frac3s));
+      const rowLow = Math.floor(fRow);
+      const rowHigh = Math.min(2, rowLow + 1);
+      const localRowY = lerp(rowLocalYs[rowLow], rowLocalYs[rowHigh], fRow - rowLow);
+
+      const stScaleNow = lerp(stStartScale, stCloseScale, turn);
+      const stXNow = lerp(stStartX, stCloseX, turn);
+      const stStartCentreY = stStartTopY - (BH * stStartScale) / 2;
+      const stCloseCentreY = stRowTargetY - localRowY * stCloseScale;
+      const stYNow = lerp(stStartCentreY, stCloseCentreY, turn);
+      const stRotZNow = lerp(stStartRotZ, 0.025, turn);
+      const stRotYNow = turn * Math.PI + (fRow - 1) * 0.14 + (reducedMotion ? 0 : Math.sin(0.7 * tSec) * 0.025);
+
+      // Manifesto metrics
+      const manScale = Math.min(lerp(0.5, 0.7, k) * VH, 0.36 * W * 2.43 / 1.05) / BH;
+      const manY = lerp(-0.16, -0.1, k) * VH;
+      const manRotY = Math.PI * 2 + easeInOutCubic(m) * Math.PI * 2;
+
+      // Lineup metrics
+      const linScale = (lerp(0.42, 0.6, k) * VH) / BH;
+      const linFloorY = (-0.43 * VH) * 0.86;
+      const linCentreY = linFloorY + (BH * linScale) / 2;
+      const sweepU = easeInOutCubic(l) * 2;
+
+      // Update row glow cylinder
+      const glowTargetWorldY = stYNow + rowLocalYs[activeStoryStep] * stScaleNow;
+      rowGlowMesh.position.x = stXNow;
+      rowGlowMesh.position.y += (glowTargetWorldY - rowGlowMesh.position.y) * (1 - Math.exp(-8 * dt));
+      rowGlowMesh.position.z = 0;
+      rowGlowMesh.scale.setScalar(stScaleNow);
+      rowGlowMesh.rotation.set(0, stRotYNow, stRotZNow);
+      rowGlowMat.opacity = isHighlight ? (0.2 + 0.05 * Math.sin(2.2 * tSec)) * storyOp : 0;
+      rowGlowMesh.visible = rowGlowMat.opacity > 0.005;
+
+      // Update all 16 bottles
+      for (let i = 0; i < 16; i++) {
+        const btl = bottles[i];
+        const isActive = (i === activeBottleInstance);
+
+        // Hero slot distance
+        const d = wrap16(i - car);
+        const absD = Math.abs(d);
+        const hx = Math.sign(d) * (Math.min(absD, 1) * s1 + Math.max(0, absD - 1) * s2) * W + Math.sign(d || 1) * (0.9 * W * a);
+        const hScale = hc * (1 - 0.3 * Math.min(absD, 1) - 0.035 * Math.max(0, absD - 1)) * (isActive ? 1 : (1 - 0.25 * a));
+        const hLift = (absD > 0.01 ? Math.min(absD, 1) * 0.05 * VH : 0) + (hoveredInstance === i && absD > 0.1 ? 0.09 : 0);
+        const hy = heroBaseY + (BH * hScale) / 2 + hLift + (reducedMotion ? 0 : Math.sin(1.1 * tSec + 1.7 * i) * 0.035);
+        const hz = -Math.min(absD, 6) * 0.32;
+        const hRotZ = TILTS[i] * smoothstep(0, 1, absD) + (reducedMotion ? 0 : Math.sin(0.8 * tSec + 2.3 * i) * 0.025);
+        const hRotY = -d * 0.2 + (reducedMotion ? 0 : Math.sin(0.5 * tSec + i) * 0.06);
+
+        // Intro offset
+        const pIntro = clamp((introNorm - 0.06 * absD) / 0.62, 0, 1);
+        let ix = hx;
+        let iy = absD < 0.05 ? hy - (1 - easeOutCubic(pIntro)) * 0.75 * VH : hy;
+        let iRotZ = hRotZ;
+        if (absD >= 0.05) {
+          const eBack = easeOutBack(pIntro, 1.15);
+          ix = lerp(Math.sign(d) * 0.85 * W, hx, eBack);
+          iRotZ = lerp(Math.sign(d) * 0.5, hRotZ, eBack);
+        }
+
+        // Lighting strength L (centre = 1, side dims up to 48%)
+        let L = 1;
+        if (Y < 0.75) {
+          L = clamp(1 - Math.min(absD, 1) * 0.48 + (hoveredInstance === i ? 0.25 : 0), 0.52, 1);
+        }
+        btl.liqMat.color.copy(btl.liqBase).multiplyScalar(0.42 + 0.58 * L);
+        btl.liqMat.emissiveIntensity = 0.08 + 0.34 * L;
+        btl.frontMat.color.setScalar(0.48 + 0.52 * L);
+        btl.backMat.color.setScalar(0.48 + 0.52 * L);
+
+        // Lineup slot index: active bottle takes slot 0; others map sequentially
+        const linSlot = isActive ? 0 : (i > activeBottleInstance ? i - activeBottleInstance : 16 - activeBottleInstance + i);
+        const u = linSlot - sweepU;
+        const tLinNorm = u / 15;
+        const lx = lerp(-0.3 * W * 0.86, 0.48 * W * 3.19, tLinNorm) + Math.min(0, u) * 0.35 * W;
+        const lz = 1.4 - 1.55 * u;
+        const lRotY = -0.38 + Math.sin(0.8 * u + 2.5 * l) * 0.12;
+
+        if (isActive) {
+          // Blend active bottle across hero -> story -> manifesto -> lineup
+          let px = lerp(lerp(lerp(ix, stXNow, a), 0, b), lx, c);
+          let py = lerp(lerp(lerp(iy, stYNow, a), manY, b), linCentreY, c);
+          let pz = lerp(lerp(lerp(hz, 0, a), 0, b), lz, c);
+          let pScale = lerp(lerp(lerp(hScale, stScaleNow, a), manScale, b), linScale, c);
+          let pRotZ = lerp(lerp(lerp(iRotZ, stRotZNow, a), 0, b), 0, c);
+          let pRotY = lerp(lerp(lerp(hRotY, stRotYNow, a), manRotY, b), lRotY, c);
+
+          btl.group.visible = true;
+          btl.group.position.set(px, py, pz);
+          btl.group.scale.setScalar(pScale);
+          btl.group.rotation.set(0, pRotY, pRotZ);
+        } else {
+          // Side hero bottles fade/slide out in a, stay hidden during story & manifesto, then enter at c
+          if (c > 0.001) {
+            const stagger = (linSlot % 5) / 5 * 0.15;
+            const lc = easeOutCubic(clamp((c - stagger) / Math.max(0.01, 1 - stagger), 0, 1));
+            const sideDir = (linSlot % 2 === 0 ? -1 : 1);
+            const enterX = lerp(lx + sideDir * 1.25 * W, lx, lc);
+            const enterY = linCentreY + (1 - lc) * 0.05 * VH;
+            const enterRotY = lerp(lRotY + sideDir * 1.2, lRotY, lc);
+
+            btl.group.visible = lc > 0.01;
+            btl.group.position.set(enterX, enterY, lz);
+            btl.group.scale.setScalar(linScale);
+            btl.group.rotation.set(0, enterRotY, 0);
+          } else {
+            btl.group.visible = a < 0.99;
+            btl.group.position.set(ix, iy, hz);
+            btl.group.scale.setScalar(hScale);
+            btl.group.rotation.set(0, hRotY, iRotZ);
+          }
+        }
+      }
+
+      renderer.clear();
+      renderer.render(bgScene, bgCam);
+      renderer.clearDepth();
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

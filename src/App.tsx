@@ -15,8 +15,12 @@ import PrmptExperience from './components/PrmptExperience';
 import { MarenFashionHero } from './components/MarenFashionHero';
 import { KairnAlpineHero } from './components/KairnAlpineHero';
 import AboutExperience from './components/AboutExperience';
-import { FeatherAtlasModal } from './components/FeatherAtlasModal';
 import { WoofleModal } from './components/WoofleModal';
+import { VellModal } from './components/VellModal';
+import { RunwayModal } from './components/RunwayModal';
+import { MaisonVellModal } from './components/MaisonVellModal';
+import { MaisonEditModal } from './components/MaisonEditModal';
+import { SunfizzModal } from './components/SunfizzModal';
 
 // Cloudinary streaming optimizado para web background:
 // w_1280 (720p es ideal para fondos fluidos sin saturar buffer ni memoria)
@@ -425,10 +429,10 @@ export default function App() {
     }
   };
 
-  // If user navigated to Woofle 3D Dog Treats internal window
-  if (currentHash === '#/woofle' || currentHash === '#woofle') {
+  // If user navigated to SUNFIZZ 3D internal window
+  if (currentHash === '#/sunfizz' || currentHash === '#sunfizz') {
     return (
-      <WoofleModal
+      <SunfizzModal
         isOpen={true}
         onClose={() => {
           window.location.hash = '';
@@ -439,15 +443,66 @@ export default function App() {
     );
   }
 
-  // If user navigated to Feather Atlas 3D Bird Field Guide
-  if (
-    currentHash === '#/feather-atlas' ||
-    currentHash === '#feather-atlas' ||
-    currentHash === '#/atlas' ||
-    currentHash === '#atlas'
-  ) {
+  // If user navigated to Maison Edit — Build Your Look internal window
+  if (currentHash === '#/maison-edit' || currentHash === '#maison-edit') {
     return (
-      <FeatherAtlasModal
+      <MaisonEditModal
+        isOpen={true}
+        onClose={() => {
+          window.location.hash = '';
+          setCurrentHash('');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
+    );
+  }
+
+  // If user navigated to Maison Vell — Runway Depth Lookbook internal window
+  if (currentHash === '#/maison-vell' || currentHash === '#maison-vell') {
+    return (
+      <MaisonVellModal
+        isOpen={true}
+        onClose={() => {
+          window.location.hash = '';
+          setCurrentHash('');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
+    );
+  }
+
+  // If user navigated to Try the Look — Runway internal window
+  if (currentHash === '#/runway' || currentHash === '#runway') {
+    return (
+      <RunwayModal
+        isOpen={true}
+        onClose={() => {
+          window.location.hash = '';
+          setCurrentHash('');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
+    );
+  }
+
+  // If user navigated to VELL Character Creator internal window
+  if (currentHash === '#/vell' || currentHash === '#vell') {
+    return (
+      <VellModal
+        isOpen={true}
+        onClose={() => {
+          window.location.hash = '';
+          setCurrentHash('');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
+    );
+  }
+
+  // If user navigated to Woofle 3D Dog Treats internal window
+  if (currentHash === '#/woofle' || currentHash === '#woofle') {
+    return (
+      <WoofleModal
         isOpen={true}
         onClose={() => {
           window.location.hash = '';
@@ -601,6 +656,34 @@ export default function App() {
         <div className="absolute right-6 sm:right-10 md:right-14 top-20 sm:top-24 pointer-events-auto flex items-center gap-2.5 z-20">
           <div className="hidden sm:flex items-center gap-2.5">
             <a
+              href="#/maison-edit"
+              className="liquid-glass group flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 hover:border-white/60 transition-all cursor-pointer shadow-2xl"
+            >
+              <span className="text-[11px] font-semibold text-white">Maison Edit</span>
+            </a>
+
+            <a
+              href="#/maison-vell"
+              className="liquid-glass group flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 hover:border-white/60 transition-all cursor-pointer shadow-2xl"
+            >
+              <span className="text-[11px] font-semibold text-white">Maison Vell</span>
+            </a>
+
+            <a
+              href="#/runway"
+              className="liquid-glass group flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 hover:border-white/60 transition-all cursor-pointer shadow-2xl"
+            >
+              <span className="text-[11px] font-semibold text-white">Runway</span>
+            </a>
+
+            <a
+              href="#/vell"
+              className="liquid-glass group flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 hover:border-white/60 transition-all cursor-pointer shadow-2xl"
+            >
+              <span className="text-[11px] font-semibold text-white">VELL Studio</span>
+            </a>
+
+            <a
               href="#/woofle"
               className="liquid-glass group flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 hover:border-[#a7b4e3]/60 transition-all cursor-pointer shadow-2xl"
             >
@@ -615,10 +698,10 @@ export default function App() {
             </a>
 
             <a
-              href="#/feather-atlas"
-              className="liquid-glass group flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 hover:border-[#a9b98a]/60 transition-all cursor-pointer shadow-2xl"
+              href="#/sunfizz"
+              className="liquid-glass group flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 hover:border-[#F5B39A]/70 transition-all cursor-pointer shadow-2xl"
             >
-              <span className="text-[11px] font-semibold text-[#a9b98a]">Feather Atlas</span>
+              <span className="text-[11px] font-semibold text-[#FFD8C4]">SUNFIZZ 3D</span>
             </a>
           </div>
 

@@ -71,7 +71,6 @@ export const EngineTechFooter: React.FC<EngineTechFooterProps> = ({ onCookieClic
             <a href="#/merch">Merch Archive 3D</a>
             <a href="#/merch-maren">MAREN 2027 Lookbook</a>
             <a href="#/merch-kairn">KAIRN Alpine 26</a>
-            <a href="#/feather-atlas">Feather Atlas 3D</a>
             <a href="#/about">Sobre el Estudio</a>
           </nav>
 
