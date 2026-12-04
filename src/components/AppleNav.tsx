@@ -3,17 +3,24 @@ import React, { useState, useEffect, useRef } from 'react';
 interface NavLinkItem {
   label: string;
   slug?: string;
-  action?: 'cookie' | 'merch' | 'about' | 'contact' | 'redes';
+  hash?: string;
+  action?: 'cookie' | 'merch' | 'hash' | 'about' | 'contact' | 'redes' | 'universes';
 }
 
 interface SubmenuData {
+  col1Title: string;
+  col2Title: string;
+  col3Title: string;
   explore: NavLinkItem[];
   shopOrGuides?: NavLinkItem[];
   more?: NavLinkItem[];
 }
 
 const MENU_DATA: Record<string, SubmenuData> = {
-  Productos: {
+  'Bakery & Treats': {
+    col1Title: 'Galletas Artesanales (Origen)',
+    col2Title: 'Pet Bakery · Submarca Curada',
+    col3Title: 'Explorar & Pedidos',
     explore: [
       { label: '🍪 Chocolate Chip Cookie', slug: 'chocolate-chip', action: 'cookie' },
       { label: '❤️ Cookie Red Velvet', slug: 'red-velvet', action: 'cookie' },
@@ -21,48 +28,77 @@ const MENU_DATA: Record<string, SubmenuData> = {
       { label: '🌾 Oatmeal Raisin', slug: 'oatmeal-raisin', action: 'cookie' },
     ],
     shopOrGuides: [
-      { label: 'Comprar Chocolate Chip', slug: 'chocolate-chip', action: 'cookie' },
-      { label: 'Comprar Red Velvet', slug: 'red-velvet', action: 'cookie' },
-      { label: 'Comprar Cookies & Cream', slug: 'cookies-and-cream', action: 'cookie' },
-      { label: 'Comprar Oatmeal Raisin', slug: 'oatmeal-raisin', action: 'cookie' },
+      { label: '🐾 Woofle 3D · Snacks Perros', hash: '#/woofle', action: 'hash' },
+      { label: 'Ficha Chocolate Chip', slug: 'chocolate-chip', action: 'cookie' },
+      { label: 'Ficha Red Velvet', slug: 'red-velvet', action: 'cookie' },
+      { label: 'Ficha Cookies & Cream', slug: 'cookies-and-cream', action: 'cookie' },
     ],
     more: [
-      { label: '✨ Merch (Archive Collection)', action: 'merch' },
-      { label: '👗 Merch MAREN (Fashion Hero)', action: 'merch' },
-      { label: '🏔️ Merch KAIRN (Alpine 26 Hero)', action: 'merch' },
-      { label: '🪶 Feather Atlas (Guía 3D)', action: 'merch' },
-      { label: '🪐 About / Conócenos', action: 'about' },
-      { label: '✉️ Contáctanos / Pedidos', action: 'contact' },
-      { label: '🌐 Redes Sociales (Digital Epoch)', action: 'redes' },
+      { label: '🍪 Carrusel de Galletas', action: 'universes' },
+      { label: '✉️ Pedidos & Cajas Surtidas', action: 'contact' },
+      { label: '🪐 Historia del Proyecto', action: 'about' },
     ],
   },
-  Merch: {
+  'Moda & Merch': {
+    col1Title: 'Cápsulas & Lookbooks',
+    col2Title: 'Acceso a Colecciones',
+    col3Title: 'Conexión Concept Store',
     explore: [
-      { label: '🪶 Feather Atlas (3D Field Guide)', action: 'merch' },
-      { label: '🏔️ KAIRN Alpine 26 (Ski-Goggles)', action: 'merch' },
-      { label: '👗 Merch MAREN (Fashion Hero)', action: 'merch' },
-      { label: '✨ Merch Archive (Colección 3D)', action: 'merch' },
+      { label: '✨ Merch Archive (Colección 3D)', hash: '#/merch', action: 'hash' },
+      { label: '👗 MAREN 2027 (Fashion Hero)', hash: '#/merch-maren', action: 'hash' },
+      { label: '🏔️ KAIRN Alpine 26 (Ski-Goggles)', hash: '#/merch-kairn', action: 'hash' },
     ],
     shopOrGuides: [
-      { label: 'Ver Feather Atlas Hoopoe & Kingfisher', action: 'merch' },
-      { label: 'Ver KAIRN Goggles Ice-Blue', action: 'merch' },
-      { label: 'Ver Lookbook Editorial 2027', action: 'merch' },
-      { label: 'Galería de Prendas & Tejidos', action: 'merch' },
+      { label: 'Explorar Prendas Archive 3D', hash: '#/merch', action: 'hash' },
+      { label: 'Ver Lookbook Editorial MAREN', hash: '#/merch-maren', action: 'hash' },
+      { label: 'Ver Goggles KAIRN Ice-Blue', hash: '#/merch-kairn', action: 'hash' },
     ],
     more: [
-      { label: '🍪 Volver a Galletas Artesanales', action: 'cookie' },
+      { label: '🍪 Bakery & Galletas', action: 'cookie' },
+      { label: '🐾 Woofle Snacks Perros', hash: '#/woofle', action: 'hash' },
       { label: '🌐 Redes Sociales & Drops', action: 'redes' },
-      { label: '✉️ Pedidos Especiales & Merch', action: 'contact' },
+    ],
+  },
+  'Labs 3D': {
+    col1Title: 'Experiencias Interactivas WebGL',
+    col2Title: 'Mundos & Cápsulas',
+    col3Title: 'Estudio Angelica Proyect',
+    explore: [
+      { label: '🐾 Woofle 3D (Bolsas Interactivas)', hash: '#/woofle', action: 'hash' },
+      { label: '🪶 Feather Atlas (Guía de Aves 3D)', hash: '#/feather-atlas', action: 'hash' },
+      { label: '✨ Merch Archive (Scrubber 3D)', hash: '#/merch', action: 'hash' },
+    ],
+    shopOrGuides: [
+      { label: '🏔️ KAIRN Alpine 26', hash: '#/merch-kairn', action: 'hash' },
+      { label: '👗 MAREN Fashion Hero', hash: '#/merch-maren', action: 'hash' },
+      { label: '🍪 Carrusel Galletas', action: 'universes' },
+    ],
+    more: [
+      { label: '🪐 About / Concept Store', action: 'about' },
+      { label: '🌐 Redes Sociales', action: 'redes' },
+      { label: '✉️ Contáctanos', action: 'contact' },
     ],
   },
 };
 
 const NAV_ITEMS = [
-  'Productos',
-  'Merch',
+  'Bakery & Treats',
+  'Moda & Merch',
+  'Labs 3D',
   'Redes Sociales',
   'Contáctanos',
   'About',
+];
+
+const SEARCH_SHORTCUTS: { label: string; hash?: string; slug?: string }[] = [
+  { label: 'Chocolate Chip Cookie', slug: 'chocolate-chip' },
+  { label: 'Red Velvet Cookie', slug: 'red-velvet' },
+  { label: 'Woofle 3D (Snacks Perros)', hash: '#/woofle' },
+  { label: 'Merch Archive 3D', hash: '#/merch' },
+  { label: 'MAREN 2027 Lookbook', hash: '#/merch-maren' },
+  { label: 'KAIRN Alpine 26', hash: '#/merch-kairn' },
+  { label: 'Feather Atlas 3D', hash: '#/feather-atlas' },
+  { label: 'Sobre Angelica Proyect', hash: '#/about' },
 ];
 
 interface AppleNavProps {
@@ -159,31 +195,36 @@ export const AppleNav: React.FC<AppleNavProps> = ({
           {/* 2. Desktop Navigation Items */}
           <nav className="hidden md:flex items-center justify-between flex-1 mx-6 lg:mx-8">
             {NAV_ITEMS.map((item) => {
-              if (item === 'Merch') {
+              if (item === 'Bakery & Treats' || item === 'Moda & Merch' || item === 'Labs 3D') {
+                const isMerch = item === 'Moda & Merch';
+                const isLabs = item === 'Labs 3D';
                 return (
                   <button
                     key={item}
                     type="button"
                     onClick={() => {
-                      setActiveMenu(activeMenu === 'Merch' ? null : 'Merch');
+                      setActiveMenu(activeMenu === item ? null : item);
                     }}
                     onMouseEnter={() => {
-                      setActiveMenu('Merch');
+                      setActiveMenu(item);
                       setSearchOpen(false);
                       setBagOpen(false);
                     }}
-                    className={`py-3 px-2 text-[12px] transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-medium ${
-                      activeMenu === 'Merch'
+                    className={`py-3 px-2 text-[12px] transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-medium whitespace-nowrap ${
+                      activeMenu === item
                         ? 'text-white'
-                        : 'text-amber-300 hover:text-white'
+                        : isMerch
+                        ? 'text-amber-300 hover:text-white'
+                        : isLabs
+                        ? 'text-[#a7b4e3] hover:text-white'
+                        : 'text-neutral-200 hover:text-white'
                     }`}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                    <span>Merch</span>
+                    <span>{item}</span>
                     <svg
                       viewBox="0 0 10 6"
-                      className={`w-2 h-2 transition-transform duration-200 text-amber-300/80 ${
-                        activeMenu === 'Merch' ? 'rotate-180 text-white' : ''
+                      className={`w-2 h-2 transition-transform duration-200 opacity-75 ${
+                        activeMenu === item ? 'rotate-180 text-white' : ''
                       }`}
                       fill="none"
                       stroke="currentColor"
@@ -209,9 +250,8 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                       setSearchOpen(false);
                       setBagOpen(false);
                     }}
-                    className="py-3 px-2 text-[12px] transition-colors duration-200 cursor-pointer flex items-center gap-1.5 text-purple-300 hover:text-purple-200 font-medium"
+                    className="py-3 px-2 text-[12px] transition-colors duration-200 cursor-pointer flex items-center gap-1.5 text-purple-300 hover:text-purple-200 font-medium whitespace-nowrap"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
                     <span>Redes Sociales</span>
                   </a>
                 );
@@ -231,55 +271,30 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                       setSearchOpen(false);
                       setBagOpen(false);
                     }}
-                    className="py-3 px-2 text-[12px] transition-colors duration-200 cursor-pointer flex items-center gap-1.5 text-blue-400 hover:text-blue-300 font-medium"
+                    className="py-3 px-2 text-[12px] transition-colors duration-200 cursor-pointer flex items-center gap-1.5 text-blue-400 hover:text-blue-300 font-medium whitespace-nowrap"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
                     <span>Contáctanos</span>
                   </a>
                 );
               }
-              if (item === 'About') {
-                return (
-                  <a
-                    key={item}
-                    href="#/about"
-                    onClick={() => {
-                      setActiveMenu(null);
-                      setSearchOpen(false);
-                      setBagOpen(false);
-                    }}
-                    onMouseEnter={() => {
-                      setActiveMenu(null);
-                      setSearchOpen(false);
-                      setBagOpen(false);
-                    }}
-                    className="py-3 px-2 text-[12px] transition-colors duration-200 cursor-pointer flex items-center gap-1.5 text-[#6FFF00] hover:text-[#8aff8a] font-medium"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#6FFF00] animate-pulse" />
-                    <span>About</span>
-                  </a>
-                );
-              }
               return (
-                <button
+                <a
                   key={item}
-                  type="button"
+                  href="#/about"
                   onClick={() => {
-                    setActiveMenu(activeMenu === item ? null : item);
-                  }}
-                  onMouseEnter={() => {
-                    setActiveMenu(item);
+                    setActiveMenu(null);
                     setSearchOpen(false);
                     setBagOpen(false);
                   }}
-                  className={`py-3 px-2 text-[12px] transition-colors duration-200 cursor-pointer flex items-center gap-1.5 ${
-                    activeMenu === item
-                      ? 'text-white'
-                      : 'text-neutral-300 hover:text-white'
-                  }`}
+                  onMouseEnter={() => {
+                    setActiveMenu(null);
+                    setSearchOpen(false);
+                    setBagOpen(false);
+                  }}
+                  className="py-3 px-2 text-[12px] transition-colors duration-200 cursor-pointer flex items-center gap-1.5 text-[#6FFF00] hover:text-[#8aff8a] font-medium whitespace-nowrap"
                 >
-                  <span>{item}</span>
-                </button>
+                  <span>About</span>
+                </a>
               );
             })}
           </nav>
@@ -404,9 +419,7 @@ export const AppleNav: React.FC<AppleNavProps> = ({
               {/* Column 1: Explorar */}
               <div>
                 <p className="text-[12px] text-neutral-400 mb-3 tracking-tight font-medium uppercase">
-                  {activeMenu === 'Merch'
-                    ? 'Colecciones Merch & Moda'
-                    : 'Explorar Sabores de Galleta'}
+                  {MENU_DATA[activeMenu].col1Title}
                 </p>
                 <ul className="space-y-2.5">
                   {MENU_DATA[activeMenu].explore.map((link) => (
@@ -415,27 +428,26 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                         type="button"
                         onClick={() => {
                           setActiveMenu(null);
-                          if (link.action === 'merch') {
-                            if (link.label.includes('Feather') || link.label.includes('Atlas')) {
-                              window.location.hash = '#/feather-atlas';
-                            } else if (link.label.includes('KAIRN')) {
-                              window.location.hash = '#/merch-kairn';
-                            } else if (link.label.includes('MAREN')) {
-                              window.location.hash = '#/merch-maren';
-                            } else {
-                              window.location.hash = '#merch';
-                            }
+                          if (link.hash) {
+                            window.location.hash = link.hash;
+                          } else if (link.action === 'universes') {
+                            window.location.hash = '';
+                            document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
                           } else if (link.slug) {
                             onOpenCookie?.(link.slug);
                           }
                         }}
                         className={`text-left text-[20px] font-semibold tracking-tight leading-snug block transition-colors cursor-pointer ${
-                          link.label.includes('Feather')
+                          link.label.includes('Woofle')
+                            ? 'text-[#a7b4e3] hover:text-white font-bold'
+                            : link.label.includes('Feather')
                             ? 'text-[#a9b98a] hover:text-white font-bold'
                             : link.label.includes('KAIRN')
                             ? 'text-[#44DAFD] hover:text-white font-bold'
                             : link.label.includes('MAREN')
                             ? 'text-[#F4B8A2] hover:text-white font-bold'
+                            : link.label.includes('Archive')
+                            ? 'text-amber-300 hover:text-white font-bold'
                             : link.slug === 'chocolate-chip'
                             ? 'text-amber-400 hover:text-amber-300 font-bold'
                             : link.slug === 'red-velvet'
@@ -454,11 +466,11 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                 </ul>
               </div>
 
-              {/* Column 2: Fichas o Lookbooks */}
+              {/* Column 2 */}
               {MENU_DATA[activeMenu].shopOrGuides && (
                 <div>
                   <p className="text-[12px] text-neutral-400 mb-3 tracking-tight font-medium uppercase">
-                    {activeMenu === 'Merch' ? 'Prendas & Lookbook' : 'Ficha de Compra'}
+                    {MENU_DATA[activeMenu].col2Title}
                   </p>
                   <ul className="space-y-2">
                     {MENU_DATA[activeMenu].shopOrGuides?.map((link) => (
@@ -467,33 +479,30 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                           type="button"
                           onClick={() => {
                             setActiveMenu(null);
-                            if (link.action === 'merch') {
-                              if (link.label.includes('Feather') || link.label.includes('Atlas')) {
-                                window.location.hash = '#/feather-atlas';
-                              } else if (link.label.includes('KAIRN')) {
-                                window.location.hash = '#/merch-kairn';
-                              } else {
-                                window.location.hash = '#/merch-maren';
-                              }
+                            if (link.hash) {
+                              window.location.hash = link.hash;
+                            } else if (link.action === 'universes') {
+                              window.location.hash = '';
+                              document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
                             } else if (link.slug) {
                               onOpenCookie?.(link.slug);
                             }
                           }}
                           className={`text-left text-[14px] font-medium block transition-colors cursor-pointer ${
-                            link.label.includes('Feather')
+                            link.label.includes('Woofle')
+                              ? 'text-[#a7b4e3] hover:text-white font-medium'
+                              : link.label.includes('Feather')
                               ? 'text-[#a9b98a] hover:text-white font-medium'
                               : link.label.includes('KAIRN')
                               ? 'text-[#44DAFD] hover:text-white font-medium'
-                              : activeMenu === 'Merch'
-                              ? 'text-white/80 hover:text-[#F4B8A2]'
+                              : link.label.includes('MAREN')
+                              ? 'text-[#F4B8A2] hover:text-white font-medium'
                               : link.slug === 'chocolate-chip'
                               ? 'text-amber-400 hover:text-amber-300'
                               : link.slug === 'red-velvet'
                               ? 'text-rose-400 hover:text-rose-300'
                               : link.slug === 'cookies-and-cream'
                               ? 'text-sky-300 hover:text-sky-200'
-                              : link.slug === 'oatmeal-raisin'
-                              ? 'text-amber-200 hover:text-amber-100'
                               : 'text-neutral-200 hover:text-white'
                           }`}
                         >
@@ -505,11 +514,11 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                 </div>
               )}
 
-              {/* Column 3: Más enlaces esenciales */}
+              {/* Column 3 */}
               {MENU_DATA[activeMenu].more && (
                 <div>
                   <p className="text-[12px] text-neutral-400 mb-3 tracking-tight font-medium uppercase">
-                    {activeMenu === 'Merch' ? 'Conexión & Tienda' : 'Experiencias & Conexión'}
+                    {MENU_DATA[activeMenu].col3Title}
                   </p>
                   <ul className="space-y-2">
                     {MENU_DATA[activeMenu].more?.map((link) => (
@@ -518,17 +527,14 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                           type="button"
                           onClick={() => {
                             setActiveMenu(null);
-                            if (link.action === 'merch') {
-                              if (link.label.includes('KAIRN')) {
-                                window.location.hash = '#/merch-kairn';
-                              } else if (link.label.includes('MAREN')) {
-                                window.location.hash = '#/merch-maren';
-                              } else {
-                                window.location.hash = '#merch';
-                              }
+                            if (link.hash) {
+                              window.location.hash = link.hash;
+                            } else if (link.action === 'universes') {
+                              window.location.hash = '';
+                              document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
                             } else if (link.action === 'cookie') {
                               window.location.hash = '';
-                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                              document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
                             } else if (link.action === 'about') {
                               onOpenOrbisNft?.();
                             } else if (link.action === 'contact') {
@@ -542,10 +548,8 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                             }
                           }}
                           className={`text-left text-[14px] font-medium block transition-colors cursor-pointer ${
-                            link.label.includes('MAREN')
-                              ? 'text-[#F4B8A2] hover:text-white font-semibold'
-                              : link.action === 'merch'
-                              ? 'text-amber-300 hover:text-amber-200'
+                            link.label.includes('Woofle')
+                              ? 'text-[#a7b4e3] hover:text-white font-semibold'
                               : link.action === 'about'
                               ? 'text-[#6FFF00] hover:text-[#8aff8a]'
                               : link.action === 'contact'
@@ -566,7 +570,7 @@ export const AppleNav: React.FC<AppleNavProps> = ({
           </div>
         )}
 
-        {/* 5. Apple Search Flyout Bar */}
+        {/* 5. Concept Store Search Flyout Bar */}
         {searchOpen && (
           <div className="w-full bg-[#161617] border-b border-[#333336] py-10 px-6 animate-in fade-in duration-200">
             <div className="max-w-[680px] mx-auto">
@@ -584,7 +588,7 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                 <input
                   type="text"
                   autoFocus
-                  placeholder="Buscar en apple.com o soporte..."
+                  placeholder="Buscar galletas, Woofle 3D, MAREN, KAIRN, Feather Atlas..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full bg-transparent text-xl text-white outline-none placeholder:text-neutral-500 font-light"
@@ -592,25 +596,38 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                 <button
                   type="button"
                   onClick={() => setSearchOpen(false)}
-                  className="text-xs text-neutral-400 hover:text-white px-2 py-1"
+                  className="text-xs text-neutral-400 hover:text-white px-2 py-1 cursor-pointer"
                 >
                   Cancelar
                 </button>
               </div>
 
-              {/* Quick links under search */}
+              {/* Filtered / Quick links under search */}
               <div className="mt-6">
                 <p className="text-xs text-neutral-500 uppercase tracking-wider mb-3">
-                  Enlaces rápidos
+                  {searchQuery.trim() ? 'Resultados en Concept Store' : 'Acceso directo a drops'}
                 </p>
                 <div className="flex flex-wrap gap-2 text-sm text-neutral-300">
-                  {['Comprar iPhone 16', 'Accesorios para Mac', 'AirPods Pro', 'Apple Vision Pro', 'Soporte técnico'].map((item) => (
+                  {SEARCH_SHORTCUTS.filter((item) =>
+                    !searchQuery.trim()
+                      ? true
+                      : item.label.toLowerCase().includes(searchQuery.toLowerCase())
+                  ).map((item) => (
                     <button
-                      key={item}
-                      onClick={() => setSearchQuery(item)}
-                      className="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-xs transition-colors cursor-pointer"
+                      key={item.label}
+                      type="button"
+                      onClick={() => {
+                        setSearchOpen(false);
+                        setSearchQuery('');
+                        if (item.hash) {
+                          window.location.hash = item.hash;
+                        } else if (item.slug) {
+                          onOpenCookie?.(item.slug);
+                        }
+                      }}
+                      className="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-xs transition-colors cursor-pointer"
                     >
-                      {item}
+                      {item.label} →
                     </button>
                   ))}
                 </div>
@@ -651,136 +668,146 @@ export const AppleNav: React.FC<AppleNavProps> = ({
 
         {/* 7. Mobile Fullscreen Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden fixed inset-x-0 top-[44px] bottom-0 bg-[#161617] px-8 py-8 overflow-y-auto">
+          <div className="md:hidden fixed inset-x-0 top-[44px] bottom-0 bg-[#161617] px-6 py-7 overflow-y-auto">
             <nav className="flex flex-col space-y-6">
-              {NAV_ITEMS.map((item) => (
-                <div key={item} className="border-b border-neutral-800 pb-3">
-                  <span className="text-2xl font-semibold text-neutral-200 hover:text-white transition-colors block">
-                    {item}
-                  </span>
+              <div>
+                <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-neutral-400 mb-3">
+                  Bakery &amp; Treats
+                </p>
+                <div className="flex flex-col gap-2.5">
+                  <a
+                    href="#/galleta/chocolate-chip"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenCookie?.('chocolate-chip');
+                    }}
+                    className="w-full py-3 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-400/35 text-sm font-medium flex items-center justify-center gap-2"
+                  >
+                    <span>🍪 Cookie Chocolate Chip</span>
+                  </a>
+                  <a
+                    href="#/galleta/red-velvet"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenCookie?.('red-velvet');
+                    }}
+                    className="w-full py-3 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-400/35 text-sm font-medium flex items-center justify-center gap-2"
+                  >
+                    <span>❤️ Cookie Red Velvet</span>
+                  </a>
+                  <a
+                    href="#/galleta/cookies-and-cream"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenCookie?.('cookies-and-cream');
+                    }}
+                    className="w-full py-3 rounded-xl bg-sky-500/15 text-sky-200 border border-sky-400/35 text-sm font-medium flex items-center justify-center gap-2"
+                  >
+                    <span>🍦 Cookies &amp; Cream</span>
+                  </a>
+                  <a
+                    href="#/galleta/oatmeal-raisin"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenCookie?.('oatmeal-raisin');
+                    }}
+                    className="w-full py-3 rounded-xl bg-amber-600/15 text-amber-200 border border-amber-500/35 text-sm font-medium flex items-center justify-center gap-2"
+                  >
+                    <span>🌾 Oatmeal Raisin</span>
+                  </a>
+                  <a
+                    href="#/woofle"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-[#a7b4e3]/20 text-[#a7b4e3] border border-[#a7b4e3]/40 text-sm font-semibold flex items-center justify-center gap-2"
+                  >
+                    <span>🐾 Woofle 3D · Snacks Perros</span>
+                  </a>
                 </div>
-              ))}
-              <div className="pt-4 flex flex-col gap-3">
-                <a
-                  href="#/galleta/chocolate-chip"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenCookie?.('chocolate-chip');
-                  }}
-                  className="w-full py-3 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/40 text-sm font-medium flex items-center justify-center gap-2"
-                >
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                  <span>🍪 Cookie Chocolate Chip</span>
-                </a>
-                <a
-                  href="#/galleta/red-velvet"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenCookie?.('red-velvet');
-                  }}
-                  className="w-full py-3 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-400/40 text-sm font-medium flex items-center justify-center gap-2"
-                >
-                  <span className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" />
-                  <span>❤️ Cookie Red Velvet</span>
-                </a>
-                <a
-                  href="#/galleta/cookies-and-cream"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenCookie?.('cookies-and-cream');
-                  }}
-                  className="w-full py-3 rounded-xl bg-sky-500/20 text-sky-200 border border-sky-400/40 text-sm font-medium flex items-center justify-center gap-2"
-                >
-                  <span className="w-2 h-2 rounded-full bg-sky-300 animate-pulse" />
-                  <span>🍦 Cookies & Cream</span>
-                </a>
-                <a
-                  href="#/galleta/oatmeal-raisin"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenCookie?.('oatmeal-raisin');
-                  }}
-                  className="w-full py-3 rounded-xl bg-amber-600/20 text-amber-200 border border-amber-500/40 text-sm font-medium flex items-center justify-center gap-2"
-                >
-                  <span className="w-2 h-2 rounded-full bg-amber-300 animate-pulse" />
-                  <span>🌾 Oatmeal Raisin</span>
-                </a>
-                <a
-                  href="#/feather-atlas"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-3 rounded-xl bg-[#4d5a3d]/20 text-[#a9b98a] border border-[#a9b98a]/40 text-sm font-semibold flex items-center justify-center gap-2"
-                >
-                  <span className="w-2 h-2 rounded-full bg-[#a9b98a] animate-pulse" />
-                  <span>🪶 Feather Atlas 3D Bird Guide [/#/feather-atlas]</span>
-                </a>
-                <a
-                  href="#/merch-kairn"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-3 rounded-xl bg-[#44DAFD]/20 text-[#44DAFD] border border-[#44DAFD]/40 text-sm font-semibold flex items-center justify-center gap-2"
-                >
-                  <span className="w-2 h-2 rounded-full bg-[#44DAFD] animate-pulse" />
-                  <span>🏔️ KAIRN Alpine 26 Hero [/#/merch-kairn]</span>
-                </a>
-                <a
-                  href="#/merch-maren"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-3 rounded-xl bg-[#F4B8A2]/20 text-[#F4B8A2] border border-[#F4B8A2]/40 text-sm font-semibold flex items-center justify-center gap-2"
-                >
-                  <span className="w-2 h-2 rounded-full bg-[#F4B8A2] animate-pulse" />
-                  <span>👗 Merch MAREN Fashion Hero [/#/merch-maren]</span>
-                </a>
-                <a
-                  href="#/merch"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-3 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/40 text-sm font-medium flex items-center justify-center gap-2"
-                >
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                  <span>✨ Explorar Merch Archive 3D [/#/merch]</span>
-                </a>
-                <a
-                  href="#/redes-sociales"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-3 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-400/40 text-sm font-medium flex items-center justify-center gap-2"
-                >
-                  <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse" />
-                  <span>Explorar Redes Sociales [/#/redes-sociales]</span>
-                </a>
-                <a
-                  href="#/contactanos"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-3 rounded-xl bg-white/15 text-white border border-white/20 text-sm font-medium flex items-center justify-center gap-2"
-                >
-                  <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-                  <span>Explorar Contáctanos [/#/contactanos]</span>
-                </a>
-                <a
-                  href="#/about"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-3 rounded-xl bg-[#6FFF00]/15 text-[#6FFF00] border border-[#6FFF00]/30 text-sm font-medium flex items-center justify-center gap-2"
-                >
-                  <span className="w-2 h-2 rounded-full bg-[#6FFF00] animate-pulse" />
-                  <span>Explorar About [/#/about]</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenVideoSettings?.();
-                  }}
-                  className="w-full py-3 rounded-xl bg-white/10 text-white text-sm font-medium"
-                >
-                  Cambiar video de fondo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenGetStarted?.();
-                  }}
-                  className="w-full py-3 rounded-xl bg-blue-600 text-white text-sm font-medium"
-                >
-                  Get Started
-                </button>
+              </div>
+
+              <div>
+                <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-neutral-400 mb-3">
+                  Moda &amp; Merch
+                </p>
+                <div className="flex flex-col gap-2.5">
+                  <a
+                    href="#/merch"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-400/35 text-sm font-medium flex items-center justify-center gap-2"
+                  >
+                    <span>✨ Merch Archive 3D</span>
+                  </a>
+                  <a
+                    href="#/merch-maren"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-[#F4B8A2]/15 text-[#F4B8A2] border border-[#F4B8A2]/35 text-sm font-semibold flex items-center justify-center gap-2"
+                  >
+                    <span>👗 MAREN 2027 Lookbook</span>
+                  </a>
+                  <a
+                    href="#/merch-kairn"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-[#44DAFD]/15 text-[#44DAFD] border border-[#44DAFD]/35 text-sm font-semibold flex items-center justify-center gap-2"
+                  >
+                    <span>🏔️ KAIRN Alpine 26</span>
+                  </a>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-neutral-400 mb-3">
+                  Labs 3D &amp; Estudio
+                </p>
+                <div className="flex flex-col gap-2.5">
+                  <a
+                    href="#/feather-atlas"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-[#4d5a3d]/20 text-[#a9b98a] border border-[#a9b98a]/40 text-sm font-semibold flex items-center justify-center gap-2"
+                  >
+                    <span>🪶 Feather Atlas 3D</span>
+                  </a>
+                  <a
+                    href="#/redes-sociales"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-purple-500/15 text-purple-300 border border-purple-400/35 text-sm font-medium flex items-center justify-center gap-2"
+                  >
+                    <span>🌐 Redes Sociales</span>
+                  </a>
+                  <a
+                    href="#/contactanos"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-white/10 text-white border border-white/20 text-sm font-medium flex items-center justify-center gap-2"
+                  >
+                    <span>✉️ Contáctanos</span>
+                  </a>
+                  <a
+                    href="#/about"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-[#6FFF00]/15 text-[#6FFF00] border border-[#6FFF00]/30 text-sm font-medium flex items-center justify-center gap-2"
+                  >
+                    <span>🪐 About Concept Store</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenVideoSettings?.();
+                    }}
+                    className="w-full py-3 rounded-xl bg-white/5 text-white/80 text-sm font-medium"
+                  >
+                    Cambiar video de fondo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenGetStarted?.();
+                    }}
+                    className="w-full py-3 rounded-xl bg-blue-600 text-white text-sm font-medium"
+                  >
+                    Get Started
+                  </button>
+                </div>
               </div>
             </nav>
           </div>

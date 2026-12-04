@@ -19,12 +19,12 @@ export const EngineTechFooter: React.FC<EngineTechFooterProps> = ({ onCookieClic
         <div className="site-footer__top">
           {/* H2 first cell */}
           <h2 className="site-footer__h2">
-            Horneamos momentos dulces para tu día a día.
+            Concept Store: galletas artesanales, moda y universos 3D.
           </h2>
 
           {/* Nav 1: Sabores */}
           <nav className="site-footer__nav" aria-label="Sabores de Angelica Proyect">
-            <span className="text-xs uppercase tracking-widest text-white/40 font-semibold mb-2 block">Sabores</span>
+            <span className="text-xs uppercase tracking-widest text-white/40 font-semibold mb-2 block">Bakery &amp; Treats</span>
             <button
               type="button"
               onClick={() => onCookieClick?.('chocolate-chip')}
@@ -53,6 +53,9 @@ export const EngineTechFooter: React.FC<EngineTechFooterProps> = ({ onCookieClic
             >
               Oatmeal Raisin
             </button>
+            <a href="#/woofle" className="text-[#a7b4e3] hover:text-white transition-colors">
+              Woofle 3D (Pet Bakery)
+            </a>
             <button
               type="button"
               onClick={onOrderClick}
@@ -62,24 +65,22 @@ export const EngineTechFooter: React.FC<EngineTechFooterProps> = ({ onCookieClic
             </button>
           </nav>
 
-          {/* Nav 2: Emprendimiento links */}
-          <nav className="site-footer__nav" aria-label="Emprendimiento Escolar">
-            <span className="text-xs uppercase tracking-widest text-white/40 font-semibold mb-2 block">Proyecto</span>
-            <a href="#services">Emprendimiento Escolar</a>
-            <a href="#testimonials">Testimonios</a>
-            <a href="#services">Ingredientes Artesanales</a>
-            <button
-              type="button"
-              onClick={onOrderClick}
-              className="text-left text-inherit hover:text-white transition-colors cursor-pointer bg-transparent border-none p-0"
-            >
-              Hacer un Pedido
-            </button>
+          {/* Nav 2: Universos & Cápsulas */}
+          <nav className="site-footer__nav" aria-label="Universos y Cápsulas">
+            <span className="text-xs uppercase tracking-widest text-white/40 font-semibold mb-2 block">Moda &amp; Labs 3D</span>
+            <a href="#/merch">Merch Archive 3D</a>
+            <a href="#/merch-maren">MAREN 2027 Lookbook</a>
+            <a href="#/merch-kairn">KAIRN Alpine 26</a>
+            <a href="#/feather-atlas">Feather Atlas 3D</a>
+            <a href="#/about">Sobre el Estudio</a>
           </nav>
 
           {/* Nav 3: Redes & Pedidos */}
           <nav className="site-footer__nav" aria-label="Redes y Contacto">
             <span className="text-xs uppercase tracking-widest text-white/40 font-semibold mb-2 block">Contacto</span>
+            <a href="#/contactanos" className="text-blue-400 hover:underline">
+              Formulario de Pedidos
+            </a>
             <a
               href="https://wa.me/?text=Hola%20Angelica%20Proyect,%20quisiera%20pedir%20galletas!"
               target="_blank"
@@ -88,19 +89,13 @@ export const EngineTechFooter: React.FC<EngineTechFooterProps> = ({ onCookieClic
             >
               WhatsApp Pedidos
             </a>
+            <a href="#/redes-sociales">Redes Sociales</a>
             <a
               href="https://instagram.com"
               target="_blank"
               rel="noreferrer"
             >
               Instagram
-            </a>
-            <a
-              href="https://tiktok.com"
-              target="_blank"
-              rel="noreferrer"
-            >
-              TikTok
             </a>
           </nav>
         </div>
@@ -112,7 +107,7 @@ export const EngineTechFooter: React.FC<EngineTechFooterProps> = ({ onCookieClic
             className="site-footer__brand"
             aria-label="Angelica Proyect inicio"
           >
-            {/* Brand mark with cookie emoji or styling */}
+            {/* Brand mark */}
             <span className="site-footer__mark" aria-hidden="true" />
             {/* Oversized Brand wordmark */}
             <span className="site-footer__wordmark">Angelica Proyect</span>
@@ -121,7 +116,7 @@ export const EngineTechFooter: React.FC<EngineTechFooterProps> = ({ onCookieClic
 
         {/* LEGAL LINE */}
         <div className="site-footer__legal">
-          <p>© 2026 Angelica Proyect • Proyecto de Emprendimiento Escolar. Todos los derechos reservados.</p>
+          <p>© 2026 Angelica Proyect • Concept Store: Bakery, Moda &amp; Experiencias 3D. Todos los derechos reservados.</p>
           <a href="#privacy">Términos de Compra</a>
           <a href="#terms">Política de Entregas</a>
         </div>

@@ -77,9 +77,9 @@ export default function AboutExperience({ onBackToHome, onOrderClick }: AboutExp
               id="aboutBio"
               className="max-w-xl text-white/70 text-xs sm:text-[13px] leading-relaxed"
             >
-              Horneamos galletas artesanales creadas para llevar felicidad y dulzura a cada bocado.
-              Ingredientes de la más alta calidad, masa suave por dentro, bordes crujientes y
-              rellenos irresistibles hechos para sorprenderte en cada entrega.
+              Nacimos horneando galletas artesanales y hoy somos una Concept Store creativa que
+              reúne repostería, pet bakery (Woofle), cápsulas de moda y experiencias 3D hechas para
+              sorprenderte en cada entrega.
             </p>
           </div>
 

@@ -16,6 +16,7 @@ import { MarenFashionHero } from './components/MarenFashionHero';
 import { KairnAlpineHero } from './components/KairnAlpineHero';
 import AboutExperience from './components/AboutExperience';
 import { FeatherAtlasModal } from './components/FeatherAtlasModal';
+import { WoofleModal } from './components/WoofleModal';
 
 // Cloudinary streaming optimizado para web background:
 // w_1280 (720p es ideal para fondos fluidos sin saturar buffer ni memoria)
@@ -424,6 +425,20 @@ export default function App() {
     }
   };
 
+  // If user navigated to Woofle 3D Dog Treats internal window
+  if (currentHash === '#/woofle' || currentHash === '#woofle') {
+    return (
+      <WoofleModal
+        isOpen={true}
+        onClose={() => {
+          window.location.hash = '';
+          setCurrentHash('');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
+    );
+  }
+
   // If user navigated to Feather Atlas 3D Bird Field Guide
   if (
     currentHash === '#/feather-atlas' ||
@@ -555,97 +570,59 @@ export default function App() {
       {/* Foreground content wrapper: relative h-full w-full (rendered after Navbar, above the video) */}
       <div className="relative h-full w-full pointer-events-none">
         
-        {/* Apple Style Hero Typography Block - Bottom Left (identical to Apple iPhone Pro image) */}
-        <div className="absolute left-6 sm:left-12 md:left-16 lg:left-24 bottom-24 sm:bottom-28 md:bottom-32 z-20 max-w-3xl text-left pointer-events-auto">
-          {/* Main Monumental Headline: Solo Angelica Proyect */}
-          <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-[100px] font-bold tracking-[-0.035em] text-white leading-[1.0] drop-shadow-[0_4px_32px_rgba(0,0,0,0.9)]">
+        {/* Concept Store Hero Typography Block - Bottom Left */}
+        <div className="absolute left-6 sm:left-12 md:left-16 lg:left-24 bottom-20 sm:bottom-24 md:bottom-28 z-20 max-w-3xl text-left pointer-events-auto">
+          <p className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.26em] text-amber-300/90 mb-3 drop-shadow">
+            CONCEPT STORE · BAKERY, MODA &amp; LABS 3D
+          </p>
+          <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-[96px] font-bold tracking-[-0.035em] text-white leading-[0.98] drop-shadow-[0_4px_32px_rgba(0,0,0,0.9)]">
             Angelica Proyect
           </h1>
-        </div>
-
-        {/* Floating Internal Windows badge cards (Merch, Redes Sociales, Forma & Orbis) + Apple Play/Pause button on top-right */}
-        <div className="absolute right-6 sm:right-10 md:right-14 top-20 sm:top-24 pointer-events-auto flex items-center gap-3 z-20">
-          <div className="flex flex-col sm:flex-row gap-3">
+          <p className="mt-4 max-w-xl text-sm sm:text-base text-white/80 font-light leading-relaxed drop-shadow">
+            Comenzamos con galletas artesanales y evolucionamos hacia un estudio multiproducto con cápsulas de moda, pet bakery y experiencias 3D.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <a
+              href="#services"
+              className="px-5 py-2.5 rounded-full bg-white text-black text-xs sm:text-sm font-semibold hover:bg-neutral-200 transition-colors shadow-lg"
+            >
+              Ver Galletas
+            </a>
             <a
               href="#/merch"
-              className="liquid-glass group flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-white/20 hover:border-amber-400/50 transition-all cursor-pointer shadow-2xl hover:scale-105"
+              className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/25 backdrop-blur-md text-xs sm:text-sm font-medium transition-colors"
             >
-              <div className="w-7 h-7 rounded-full bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 font-bold">
-                <span className="font-sans text-[11px] font-black uppercase">MR</span>
-              </div>
-              <div className="text-left">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-medium text-xs text-white tracking-wider">
-                    Merch
-                  </span>
-                  <span className="text-[9px] font-mono text-amber-300 uppercase">
-                    [#/merch]
-                  </span>
-                </div>
-              </div>
+              Explorar Merch 3D
+            </a>
+          </div>
+        </div>
+
+        {/* Clean Concept Store Top-Right Quick Switcher + Video Play/Pause */}
+        <div className="absolute right-6 sm:right-10 md:right-14 top-20 sm:top-24 pointer-events-auto flex items-center gap-2.5 z-20">
+          <div className="hidden sm:flex items-center gap-2.5">
+            <a
+              href="#/woofle"
+              className="liquid-glass group flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 hover:border-[#a7b4e3]/60 transition-all cursor-pointer shadow-2xl"
+            >
+              <span className="text-[11px] font-semibold text-[#c7d1f5]">Woofle 3D</span>
             </a>
 
             <a
-              href="#/redes-sociales"
-              className="liquid-glass group flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-white/20 hover:border-purple-400/50 transition-all cursor-pointer shadow-2xl hover:scale-105"
+              href="#/merch"
+              className="liquid-glass group flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 hover:border-amber-400/50 transition-all cursor-pointer shadow-2xl"
             >
-              <div className="w-7 h-7 rounded-full bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-purple-300 font-bold">
-                <span className="font-sans text-[11px] font-black uppercase">RS</span>
-              </div>
-              <div className="text-left">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-medium text-xs text-white tracking-wider">
-                    Redes Sociales
-                  </span>
-                  <span className="text-[9px] font-mono text-purple-300 uppercase">
-                    [#/redes-sociales]
-                  </span>
-                </div>
-              </div>
+              <span className="text-[11px] font-semibold text-amber-300">Merch 3D</span>
             </a>
 
             <a
-              href="#/contactanos"
-              className="liquid-glass group flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-white/20 hover:border-blue-400/50 transition-all cursor-pointer shadow-2xl hover:scale-105"
+              href="#/feather-atlas"
+              className="liquid-glass group flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 hover:border-[#a9b98a]/60 transition-all cursor-pointer shadow-2xl"
             >
-              <div className="w-7 h-7 rounded-full bg-blue-500/20 border border-blue-400/40 flex items-center justify-center text-white font-bold">
-                <svg viewBox="0 0 256 256" className="w-3.5 h-3.5 fill-current" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M 256 256 L 128 256 L 0 128 L 128 128 Z M 256 128 L 128 128 Z" />
-                </svg>
-              </div>
-              <div className="text-left">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-medium text-xs text-white tracking-wider">
-                    Contáctanos
-                  </span>
-                  <span className="text-[9px] font-mono text-blue-400 uppercase">
-                    [#/contactanos]
-                  </span>
-                </div>
-              </div>
-            </a>
-
-            <a
-              href="#/about"
-              className="liquid-glass group flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-white/20 hover:border-[#6FFF00]/50 transition-all cursor-pointer shadow-2xl hover:scale-105"
-            >
-              <div className="w-7 h-7 rounded-full bg-[#6FFF00]/20 border border-[#6FFF00]/40 flex items-center justify-center text-[#6FFF00]">
-                <span className="font-grotesk text-xs uppercase">AB</span>
-              </div>
-              <div className="text-left">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-grotesk text-xs text-white uppercase tracking-wider">
-                    About
-                  </span>
-                  <span className="text-[9px] font-mono text-[#6FFF00] uppercase">
-                    [#/about]
-                  </span>
-                </div>
-              </div>
+              <span className="text-[11px] font-semibold text-[#a9b98a]">Feather Atlas</span>
             </a>
           </div>
 
-          {/* Botón de Pausa / Play idéntico al de las ventanas internas de galletas */}
+          {/* Botón de Pausa / Play */}
           <button
             type="button"
             onClick={toggleHeroPlayPause}
