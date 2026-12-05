@@ -81,8 +81,8 @@
       top: 62px;
       width: 1025px;
       height: 578px;
-      z-index: 4;
-      pointer-events: auto;
+      z-index: 18;
+      pointer-events: none;
     }
 
     /* Header */
@@ -124,6 +124,17 @@
       font-weight: 500;
       line-height: 1.1;
       color: var(--ink);
+    }
+
+    .user-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .user-dot {
+      font-size: 10px;
+      color: var(--soft);
     }
 
     .user-logout {
@@ -249,7 +260,7 @@
     #wallHint {
       position: absolute;
       left: 50%;
-      bottom: 8px;
+      bottom: 96px;
       transform: translateX(-50%);
       font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
       font-size: 9px;
@@ -277,6 +288,7 @@
       overflow: hidden;
       z-index: 8;
       cursor: grab;
+      pointer-events: auto;
       transition: opacity 0.4s var(--ease), transform 0.45s var(--ease);
     }
 
@@ -466,6 +478,8 @@
       border-radius: 50%;
       display: grid;
       place-items: center;
+      background-size: cover;
+      background-position: center;
       box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.18);
     }
 
@@ -571,7 +585,7 @@
     #titleBlock {
       position: absolute;
       left: 28px;
-      bottom: 34px;
+      bottom: 96px;
       max-width: 56%;
       opacity: 0;
       transform: translateY(14px);
@@ -620,7 +634,7 @@
     #playerCard {
       position: absolute;
       right: 28px;
-      bottom: 34px;
+      bottom: 96px;
       width: 236px;
       background: rgba(255, 255, 255, 0.55);
       backdrop-filter: blur(10px);
@@ -675,6 +689,12 @@
       overflow: hidden;
       text-overflow: ellipsis;
       margin-top: 1px;
+      cursor: pointer;
+    }
+
+    .pl-track:hover {
+      color: var(--ink);
+      text-decoration: underline;
     }
 
     .pl-eq {
@@ -919,6 +939,204 @@
       margin-top: 1px;
     }
 
+    /* Custom Music Modal (frosted minimalist matching Record Wall) */
+    #musicModal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(23, 24, 28, 0.28);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      padding: 16px;
+    }
+
+    #musicModal.open {
+      display: grid;
+    }
+
+    .mm-card {
+      width: min(92vw, 430px);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(23, 24, 28, 0.12);
+      border-radius: 14px;
+      padding: 18px 20px;
+      color: var(--ink);
+      box-shadow: 0 24px 60px rgba(23, 24, 28, 0.24);
+      font-family: "Manrope", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .mm-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .mm-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+
+    .mm-close {
+      font-size: 13px;
+      color: var(--soft);
+      padding: 4px 6px;
+    }
+
+    .mm-close:hover {
+      color: var(--ink);
+    }
+
+    .mm-label {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--soft);
+      margin-bottom: 4px;
+    }
+
+    .mm-select,
+    .mm-input {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid rgba(23, 24, 28, 0.18);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--ink);
+      margin-bottom: 10px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .mm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mm-color-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid rgba(23, 24, 28, 0.18);
+      border-radius: 8px;
+      padding: 4px 8px;
+      height: 33px;
+      margin-bottom: 10px;
+    }
+
+    .mm-color-input {
+      width: 24px;
+      height: 22px;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .mm-color-hex {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--ink);
+    }
+
+    .mm-cover-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .mm-cover-preview {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid rgba(23, 24, 28, 0.14);
+      flex-shrink: 0;
+      background: #e9e9ec;
+    }
+
+    .mm-file-btn {
+      width: 100%;
+      background: var(--ink);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .mm-file-btn:hover {
+      background: #2c2e36;
+    }
+
+    .mm-file-btn.secondary {
+      background: rgba(23, 24, 28, 0.08);
+      color: var(--ink);
+      margin-bottom: 0;
+    }
+
+    .mm-file-btn.secondary:hover {
+      background: rgba(23, 24, 28, 0.15);
+    }
+
+    .mm-apply-btn {
+      width: 100%;
+      background: var(--ink);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+      margin-bottom: 10px;
+    }
+
+    .mm-apply-btn:hover {
+      background: #2c2e36;
+    }
+
+    .mm-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid rgba(23, 24, 28, 0.08);
+    }
+
+    .mm-status {
+      font-size: 10px;
+      color: var(--soft);
+      max-width: 225px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mm-reset {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: underline;
+    }
+
     /* Reduced motion */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -941,12 +1159,16 @@
           <div class="user-box">
             <img
               class="user-avatar"
-              src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_091142_4df1dac5-3f19-4814-8d95-b9e4deee83cf.png&w=160&q=88"
-              alt="Michael"
+              src="https://res.cloudinary.com/yxbhso8s/image/upload/v1796456860/Retrato_plateado_con_cintas_transl%C3%BAcidas.png"
+              alt="Angelica"
             />
             <div class="user-meta">
-              <div class="user-name">Michael</div>
-              <button type="button" class="user-logout" id="logoutBtn">⇥  Logout</button>
+              <div class="user-name">Angelica</div>
+              <div class="user-actions">
+                <button type="button" class="user-logout" id="logoutBtn">⇥  Logout</button>
+                <span class="user-dot" aria-hidden="true">·</span>
+                <button type="button" class="user-logout" id="myMusicBtn" title="Subir tu música (.mp3, .wav, .m4a)">♪ Tu música</button>
+              </div>
             </div>
           </div>
 
@@ -1060,6 +1282,65 @@
         <div id="shelfShadow"></div>
         <div id="spinesRow"></div>
       </section>
+    </div>
+  </div>
+
+  <!-- Custom Vinyl & Music Modal -->
+  <div id="musicModal" role="dialog" aria-modal="true" aria-label="Personalizar vinilo y música">
+    <div class="mm-card">
+      <div class="mm-head">
+        <div class="mm-title">♪ Personalizar disco de vinilo</div>
+        <button type="button" class="mm-close" id="mmCloseBtn" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="mmUrlForm">
+        <label class="mm-label" for="mmRecordSelect">Disco seleccionado (★ aparece también en el muro)</label>
+        <select class="mm-select" id="mmRecordSelect"></select>
+
+        <div class="mm-grid">
+          <div>
+            <label class="mm-label" for="mmTitleInput">Nombre del álbum / disco</label>
+            <input class="mm-input" id="mmTitleInput" type="text" placeholder="Ej. Cookie" />
+          </div>
+          <div>
+            <label class="mm-label" for="mmArtistInput">Artista</label>
+            <input class="mm-input" id="mmArtistInput" type="text" placeholder="Ej. NewJeans" />
+          </div>
+        </div>
+
+        <div class="mm-grid">
+          <div>
+            <label class="mm-label" for="mmTrackInput">Nombre de la canción</label>
+            <input class="mm-input" id="mmTrackInput" type="text" placeholder="Ej. Cookie" />
+          </div>
+          <div>
+            <label class="mm-label" for="mmColorInput">Color lomo y vinilo</label>
+            <div class="mm-color-wrap">
+              <input class="mm-color-input" id="mmColorInput" type="color" value="#18181a" />
+              <span class="mm-color-hex" id="mmColorHex">#18181A</span>
+            </div>
+          </div>
+        </div>
+
+        <label class="mm-label" for="mmCoverUrlInput">Imagen de portada y etiqueta del vinilo</label>
+        <div class="mm-cover-row">
+          <img class="mm-cover-preview" id="mmCoverPreview" alt="Vista previa de portada" />
+          <input type="file" id="mmCoverFileInput" accept="image/*,.png,.jpg,.jpeg,.webp" hidden />
+          <button type="button" class="mm-file-btn secondary" id="mmCoverUploadBtn">Subir foto de portada (.png, .jpg)</button>
+        </div>
+        <input class="mm-input" id="mmCoverUrlInput" type="url" placeholder="O pega enlace de imagen (opcional)" />
+
+        <label class="mm-label" for="mmUrlInput">Audio del vinilo (.mp3, .wav, .m4a)</label>
+        <input type="file" id="mmFileInput" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" hidden />
+        <button type="button" class="mm-file-btn" id="mmUploadBtn">Subir archivo de audio (.mp3, .wav, .m4a)</button>
+        <input class="mm-input" id="mmUrlInput" type="url" placeholder="O pega un enlace directo de audio (.mp3)" />
+
+        <button type="submit" class="mm-apply-btn">Guardar cambios en vinilo</button>
+      </form>
+
+      <div class="mm-footer">
+        <span class="mm-status" id="mmStatus">Diseño y sonido original</span>
+        <button type="button" class="mm-reset" id="mmResetBtn">Restaurar original</button>
+      </div>
     </div>
   </div>
 
@@ -1377,6 +1658,8 @@
         }
       });
 
+      const ORIGINAL_SHELF = SHELF.map((rec) => ({ ...rec }));
+
       // Elements
       const canvasEl = document.getElementById("canvas");
       const wallUI = document.getElementById("wallUI");
@@ -1481,7 +1764,21 @@
         coverTrack.style.transform = `translateX(${tx.toFixed(2)}px)`;
 
         const alb = ILLUSTRATED[focusedIllIdx];
-        focusedCaption.innerHTML = `<div class="cap-artist">${alb.artist}</div><div><span class="cap-album">${alb.title}</span> <span class="cap-year">· ${alb.year}</span></div>`;
+        focusedCaption.textContent = "";
+        const capArtist = document.createElement("div");
+        capArtist.className = "cap-artist";
+        capArtist.textContent = alb.artist;
+        const capBottom = document.createElement("div");
+        const capAlbum = document.createElement("span");
+        capAlbum.className = "cap-album";
+        capAlbum.textContent = alb.title;
+        const capYear = document.createElement("span");
+        capYear.className = "cap-year";
+        capYear.textContent = ` · ${alb.year}`;
+        capBottom.appendChild(capAlbum);
+        capBottom.appendChild(capYear);
+        focusedCaption.appendChild(capArtist);
+        focusedCaption.appendChild(capBottom);
 
         if (immediate) {
           void coverTrack.offsetWidth;
@@ -1716,9 +2013,11 @@
 
         plThumb.src = rec.cover;
         plTitle.textContent = `${rec.title} · ${rec.artist}`;
-        plTrack.textContent = rec.track;
+        const custom = customTracks.get(rec.shelfIndex);
+        plTrack.textContent = custom ? custom.name : rec.track;
 
         vinylLabel.style.backgroundColor = rec.color;
+        vinylLabel.style.backgroundImage = rec.hasCustomCover ? `url("${rec.cover}")` : "none";
         activeSleeveImg.src = rec.cover;
         activeSleeveImg.alt = `${rec.title} by ${rec.artist}`;
       }
@@ -1994,6 +2293,411 @@
         }
       }
 
+      // ---------------------------------------------------------
+      // Custom Vinyl + Audio Persistence (IndexedDB + HTMLAudioElement)
+      // ---------------------------------------------------------
+      const AUDIO_DB = "recordwall_audio_db";
+      const AUDIO_STORE = "tracks";
+      const customTracks = new Map(); // shelfIdx -> { url, name, isObjectUrl }
+      const rawCustomEntries = new Map(); // shelfIdx -> { blob?, url?, name?, title?, artist?, track?, color?, coverBlob?, coverUrl?, _coverObjectUrl? }
+      const customAudioEl = new Audio();
+      customAudioEl.loop = true;
+      customAudioEl.preload = "auto";
+      let fadeInterval = null;
+
+      function openAudioDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(AUDIO_DB, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(AUDIO_STORE)) {
+              req.result.createObjectStore(AUDIO_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function applyEntryToUI(idx, entry) {
+        const orig = ORIGINAL_SHELF[idx];
+        const rec = SHELF[idx];
+        if (!orig || !rec) return;
+
+        rec.title = entry?.title || orig.title;
+        rec.artist = entry?.artist || orig.artist;
+        rec.track = entry?.track || entry?.name || orig.track;
+        rec.color = entry?.color || orig.color;
+
+        if (entry?._coverObjectUrl) {
+          rec.cover = entry._coverObjectUrl;
+          rec.hasCustomCover = true;
+        } else if (entry?.coverUrl) {
+          rec.cover = entry.coverUrl;
+          rec.hasCustomCover = true;
+        } else {
+          rec.cover = orig.cover;
+          rec.hasCustomCover = false;
+        }
+
+        // Update shelf spine DOM
+        const slot = spineSlots[idx];
+        if (slot) {
+          const btn = slot.querySelector(".spine-btn");
+          if (btn) {
+            btn.style.backgroundColor = rec.color;
+            btn.style.color = luminance(rec.color) > 0.44 ? "#17181c" : "#f6f3ec";
+            btn.setAttribute("aria-label", `${rec.title} by ${rec.artist}`);
+          }
+          const tSpan = slot.querySelector(".spine-title");
+          const aSpan = slot.querySelector(".spine-artist");
+          if (tSpan) tSpan.textContent = rec.title;
+          if (aSpan) aSpan.textContent = rec.artist;
+
+          const ttTitle = slot.querySelector(".tt-title");
+          const ttArtist = slot.querySelector(".tt-artist");
+          if (ttTitle) ttTitle.textContent = rec.title;
+          if (ttArtist) ttArtist.textContent = rec.artist;
+        }
+
+        // Update dropdown label
+        const opt = mmRecordSelect?.options?.[idx];
+        if (opt) {
+          opt.textContent = `${idx + 1}. ${rec.title} — ${rec.artist}${rec.illustratedIndex >= 0 ? " (★ Muro)" : ""}`;
+        }
+
+        // Sync 12-cover wall carousel if slot is illustrated
+        if (rec.illustratedIndex >= 0) {
+          const ill = ILLUSTRATED[rec.illustratedIndex];
+          if (ill) {
+            ill.title = rec.title;
+            ill.artist = rec.artist;
+            ill.track = rec.track;
+            ill.color = rec.color;
+            ill.cover = rec.cover;
+          }
+          const coverEl = coverItems[rec.illustratedIndex];
+          if (coverEl) {
+            coverEl.setAttribute("aria-label", `${rec.title} by ${rec.artist}`);
+            const coverImg = coverEl.querySelector("img");
+            if (coverImg) {
+              coverImg.src = rec.cover;
+              coverImg.alt = `${rec.title} cover`;
+            }
+          }
+          if (focusedIllIdx === rec.illustratedIndex) {
+            updateCoverTrackPosition(true);
+          }
+        }
+
+        if (pulledShelfIdx === idx) {
+          setUiPulledState(rec);
+        }
+      }
+
+      async function loadAllCustomTracks() {
+        try {
+          const db = await openAudioDB();
+          const tx = db.transaction(AUDIO_STORE, "readonly");
+          const store = tx.objectStore(AUDIO_STORE);
+          const keysReq = store.getAllKeys();
+          const valsReq = store.getAll();
+          tx.oncomplete = () => {
+            const keys = keysReq.result || [];
+            const vals = valsReq.result || [];
+            keys.forEach((key, i) => {
+              const entry = vals[i];
+              if (!entry) return;
+              const idx = Number(key);
+              const hydrated = { ...entry };
+              if (hydrated.coverBlob) {
+                hydrated._coverObjectUrl = URL.createObjectURL(hydrated.coverBlob);
+              }
+              rawCustomEntries.set(idx, hydrated);
+
+              if (hydrated.blob) {
+                customTracks.set(idx, {
+                  url: URL.createObjectURL(hydrated.blob),
+                  name: hydrated.track || hydrated.name || "Mi canción",
+                  isObjectUrl: true,
+                });
+              } else if (hydrated.url) {
+                customTracks.set(idx, {
+                  url: hydrated.url,
+                  name: hydrated.track || hydrated.name || "Audio personalizado",
+                  isObjectUrl: false,
+                });
+              }
+
+              applyEntryToUI(idx, hydrated);
+            });
+          };
+        } catch {
+          // IndexedDB unavailable fallback
+        }
+      }
+
+      async function mergeAndSaveCustomEntry(shelfIdx, patch) {
+        const existing = rawCustomEntries.get(shelfIdx) || {};
+        const merged = { ...existing, ...patch };
+
+        // Replace audio object URL only when audio changes
+        if ("blob" in patch || "url" in patch) {
+          const prevAudio = customTracks.get(shelfIdx);
+          if (prevAudio?.isObjectUrl) URL.revokeObjectURL(prevAudio.url);
+          if ("blob" in patch && patch.blob) delete merged.url;
+          if ("url" in patch && patch.url) delete merged.blob;
+        }
+
+        // Replace cover object URL only when cover changes
+        if ("coverBlob" in patch || "coverUrl" in patch) {
+          if (existing._coverObjectUrl) URL.revokeObjectURL(existing._coverObjectUrl);
+          delete merged._coverObjectUrl;
+          if ("coverBlob" in patch && patch.coverBlob) delete merged.coverUrl;
+          if ("coverUrl" in patch && patch.coverUrl) delete merged.coverBlob;
+          if (merged.coverBlob) {
+            merged._coverObjectUrl = URL.createObjectURL(merged.coverBlob);
+          }
+        }
+
+        rawCustomEntries.set(shelfIdx, merged);
+
+        if (merged.blob) {
+          customTracks.set(shelfIdx, {
+            url: URL.createObjectURL(merged.blob),
+            name: merged.track || merged.name || "Mi canción",
+            isObjectUrl: true,
+          });
+        } else if (merged.url) {
+          customTracks.set(shelfIdx, {
+            url: merged.url,
+            name: merged.track || merged.name || "Audio personalizado",
+            isObjectUrl: false,
+          });
+        } else if (customTracks.has(shelfIdx)) {
+          const cur = customTracks.get(shelfIdx);
+          if (merged.track) cur.name = merged.track;
+        }
+
+        applyEntryToUI(shelfIdx, merged);
+
+        const toStore = { ...merged };
+        delete toStore._coverObjectUrl;
+        try {
+          const db = await openAudioDB();
+          const tx = db.transaction(AUDIO_STORE, "readwrite");
+          tx.objectStore(AUDIO_STORE).put(toStore, String(shelfIdx));
+        } catch {}
+      }
+
+      async function removeCustomTrack(shelfIdx) {
+        const prevAudio = customTracks.get(shelfIdx);
+        if (prevAudio?.isObjectUrl) URL.revokeObjectURL(prevAudio.url);
+        customTracks.delete(shelfIdx);
+
+        const existing = rawCustomEntries.get(shelfIdx);
+        if (existing?._coverObjectUrl) URL.revokeObjectURL(existing._coverObjectUrl);
+        rawCustomEntries.delete(shelfIdx);
+
+        applyEntryToUI(shelfIdx, null);
+
+        try {
+          const db = await openAudioDB();
+          const tx = db.transaction(AUDIO_STORE, "readwrite");
+          tx.objectStore(AUDIO_STORE).delete(String(shelfIdx));
+        } catch {}
+      }
+
+      // Custom Music & Vinyl Modal controls
+      const musicModal = document.getElementById("musicModal");
+      const mmRecordSelect = document.getElementById("mmRecordSelect");
+      const mmTitleInput = document.getElementById("mmTitleInput");
+      const mmArtistInput = document.getElementById("mmArtistInput");
+      const mmTrackInput = document.getElementById("mmTrackInput");
+      const mmColorInput = document.getElementById("mmColorInput");
+      const mmColorHex = document.getElementById("mmColorHex");
+      const mmCoverPreview = document.getElementById("mmCoverPreview");
+      const mmCoverFileInput = document.getElementById("mmCoverFileInput");
+      const mmCoverUploadBtn = document.getElementById("mmCoverUploadBtn");
+      const mmCoverUrlInput = document.getElementById("mmCoverUrlInput");
+      const mmFileInput = document.getElementById("mmFileInput");
+      const mmUploadBtn = document.getElementById("mmUploadBtn");
+      const mmUrlForm = document.getElementById("mmUrlForm");
+      const mmUrlInput = document.getElementById("mmUrlInput");
+      const mmStatus = document.getElementById("mmStatus");
+      const mmResetBtn = document.getElementById("mmResetBtn");
+
+      SHELF.forEach((rec, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `${idx + 1}. ${rec.title} — ${rec.artist}${rec.illustratedIndex >= 0 ? " (★ Muro)" : ""}`;
+        mmRecordSelect.appendChild(opt);
+      });
+
+      loadAllCustomTracks();
+
+      function syncModalFields() {
+        const idx = Number(mmRecordSelect.value);
+        const rec = SHELF[idx];
+        const raw = rawCustomEntries.get(idx);
+        const customAudio = customTracks.get(idx);
+
+        if (rec) {
+          mmTitleInput.value = rec.title;
+          mmArtistInput.value = rec.artist;
+          mmTrackInput.value = customAudio ? customAudio.name : rec.track;
+          mmColorInput.value = rec.color;
+          mmColorHex.textContent = rec.color.toUpperCase();
+          mmCoverPreview.src = rec.cover;
+        }
+        mmCoverUrlInput.value = raw?.coverUrl || "";
+        mmUrlInput.value = raw?.url || "";
+
+        if (customAudio && rec?.hasCustomCover) {
+          mmStatus.textContent = `Audio + portada propios: ${customAudio.name}`;
+        } else if (customAudio) {
+          mmStatus.textContent = `Audio activo: ${customAudio.name}`;
+        } else if (raw) {
+          mmStatus.textContent = "Vinilo personalizado (sonido original)";
+        } else {
+          mmStatus.textContent = "Diseño y sonido original";
+        }
+      }
+
+      function openMusicModal() {
+        let targetIdx = pulledShelfIdx;
+        if (targetIdx === null) {
+          const rec = SHELF.find((s) => s.illustratedIndex === focusedIllIdx);
+          targetIdx = rec ? rec.shelfIndex : 0;
+        }
+        mmRecordSelect.value = String(targetIdx);
+        syncModalFields();
+        musicModal.classList.add("open");
+      }
+
+      function closeMusicModal() {
+        musicModal.classList.remove("open");
+      }
+
+      document.getElementById("myMusicBtn").addEventListener("click", openMusicModal);
+      plTrack.addEventListener("click", openMusicModal);
+      document.getElementById("mmCloseBtn").addEventListener("click", closeMusicModal);
+      musicModal.addEventListener("click", (e) => {
+        if (e.target === musicModal) closeMusicModal();
+      });
+      mmRecordSelect.addEventListener("change", syncModalFields);
+      mmColorInput.addEventListener("input", () => {
+        mmColorHex.textContent = mmColorInput.value.toUpperCase();
+      });
+      mmCoverUploadBtn.addEventListener("click", () => mmCoverFileInput.click());
+      mmUploadBtn.addEventListener("click", () => mmFileInput.click());
+
+      mmCoverFileInput.addEventListener("change", async () => {
+        const file = mmCoverFileInput.files?.[0];
+        if (!file) return;
+        const idx = Number(mmRecordSelect.value);
+        await mergeAndSaveCustomEntry(idx, {
+          coverBlob: file,
+          title: mmTitleInput.value.trim() || SHELF[idx].title,
+          artist: mmArtistInput.value.trim() || SHELF[idx].artist,
+          track: mmTrackInput.value.trim() || SHELF[idx].track,
+          color: mmColorInput.value,
+        });
+        syncModalFields();
+        mmCoverFileInput.value = "";
+      });
+
+      async function applyUploadedAudioFile(file, targetIdx) {
+        if (!file) return;
+        const cleanName = file.name.replace(/\.[^/.]+$/, "");
+        const fromModal = musicModal.classList.contains("open") && Number(mmRecordSelect.value) === targetIdx;
+        const typedTrack = fromModal ? mmTrackInput.value.trim() : "";
+        const isCurrentOrigTrack = typedTrack === ORIGINAL_SHELF[targetIdx]?.track;
+        const nextTrack = typedTrack && !isCurrentOrigTrack ? typedTrack : cleanName;
+
+        await mergeAndSaveCustomEntry(targetIdx, {
+          blob: file,
+          name: cleanName,
+          track: nextTrack,
+          title: fromModal ? (mmTitleInput.value.trim() || SHELF[targetIdx].title) : SHELF[targetIdx].title,
+          artist: fromModal ? (mmArtistInput.value.trim() || SHELF[targetIdx].artist) : SHELF[targetIdx].artist,
+          color: fromModal ? (mmColorInput.value || SHELF[targetIdx].color) : SHELF[targetIdx].color,
+        });
+        if (fromModal) syncModalFields();
+        if (pulledShelfIdx !== targetIdx) {
+          pullRecord(targetIdx);
+        } else if (isPlaying) {
+          stopPlayback();
+          startPlayback();
+        }
+      }
+
+      mmFileInput.addEventListener("change", () => {
+        const file = mmFileInput.files?.[0];
+        if (file) applyUploadedAudioFile(file, Number(mmRecordSelect.value));
+        mmFileInput.value = "";
+      });
+
+      mmUrlForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const idx = Number(mmRecordSelect.value);
+        const orig = ORIGINAL_SHELF[idx];
+        const title = mmTitleInput.value.trim() || orig.title;
+        const artist = mmArtistInput.value.trim() || orig.artist;
+        const track = mmTrackInput.value.trim() || orig.track;
+        const color = mmColorInput.value || orig.color;
+        const coverUrl = mmCoverUrlInput.value.trim();
+        const audioUrl = mmUrlInput.value.trim();
+
+        const patch = { title, artist, track, color };
+        if (coverUrl) {
+          patch.coverUrl = coverUrl;
+        }
+        if (audioUrl) {
+          patch.url = audioUrl;
+          patch.name = track || audioUrl.split("/").pop()?.split("?")[0] || "Audio personalizado";
+        }
+
+        await mergeAndSaveCustomEntry(idx, patch);
+        syncModalFields();
+
+        if (pulledShelfIdx !== idx) {
+          pullRecord(idx);
+        } else if (isPlaying && audioUrl) {
+          stopPlayback();
+          startPlayback();
+        }
+        closeMusicModal();
+      });
+
+      mmResetBtn.addEventListener("click", async () => {
+        const idx = Number(mmRecordSelect.value);
+        await removeCustomTrack(idx);
+        syncModalFields();
+        if (pulledShelfIdx === idx && isPlaying) {
+          stopPlayback();
+          startPlayback();
+        }
+      });
+
+      // Allow dragging audio or cover image directly onto the wall or vinyl
+      window.addEventListener("dragover", (e) => e.preventDefault());
+      window.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        const file = e.dataTransfer?.files?.[0];
+        if (!file) return;
+        let targetIdx = pulledShelfIdx;
+        if (targetIdx === null) {
+          const rec = SHELF.find((s) => s.illustratedIndex === focusedIllIdx);
+          targetIdx = rec ? rec.shelfIndex : 0;
+        }
+        if (file.type.startsWith("audio/")) {
+          applyUploadedAudioFile(file, targetIdx);
+        } else if (file.type.startsWith("image/")) {
+          await mergeAndSaveCustomEntry(targetIdx, { coverBlob: file });
+          if (musicModal.classList.contains("open")) syncModalFields();
+        }
+      });
+
       function startPlayback() {
         if (pulledShelfIdx === null || isPlaying) return;
         isPlaying = true;
@@ -2001,7 +2705,26 @@
         tonearm.classList.add("playing");
         playerCard.classList.add("playing");
         setPlayIcon(true);
-        startSynth(pulledShelfIdx);
+
+        const custom = customTracks.get(pulledShelfIdx);
+        if (custom) {
+          clearInterval(fadeInterval);
+          customAudioEl.src = custom.url;
+          customAudioEl.volume = 0.02;
+          customAudioEl.play().then(() => {
+            fadeInterval = setInterval(() => {
+              if (customAudioEl.volume < 0.85) {
+                customAudioEl.volume = Math.min(0.85, customAudioEl.volume + 0.08);
+              } else {
+                clearInterval(fadeInterval);
+              }
+            }, 60);
+          }).catch(() => {
+            startSynth(pulledShelfIdx);
+          });
+        } else {
+          startSynth(pulledShelfIdx);
+        }
       }
 
       function stopPlayback() {
@@ -2012,6 +2735,10 @@
         playerCard.classList.remove("playing");
         setPlayIcon(false);
         stopSynthNodes();
+        clearInterval(fadeInterval);
+        try {
+          customAudioEl.pause();
+        } catch {}
       }
 
       function togglePlayback() {
@@ -2049,6 +2776,17 @@
       plNextBtn.addEventListener("click", () => stepVisibleShelf(1));
 
       window.addEventListener("keydown", (e) => {
+        if (e.target && e.target.closest && e.target.closest("input, select")) {
+          if (e.key === "Escape") closeMusicModal();
+          return;
+        }
+        if (musicModal.classList.contains("open")) {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeMusicModal();
+          }
+          return;
+        }
         if (e.key === "ArrowLeft") {
           e.preventDefault();
           if (pulledShelfIdx !== null) stepVisibleShelf(-1);
