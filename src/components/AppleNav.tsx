@@ -28,6 +28,7 @@ const MENU_DATA: Record<string, SubmenuData> = {
       { label: '🌾 Oatmeal Raisin', slug: 'oatmeal-raisin', action: 'cookie' },
     ],
     shopOrGuides: [
+      { label: '🔥 Blaze 3D · Ramen Picante', hash: '#/blaze', action: 'hash' },
       { label: '🥥 KALAPA · Coconut Kaya 3D', hash: '#/kalapa', action: 'hash' },
       { label: '🥣 Poke Pal · Arma tu Bowl', hash: '#/pokepal', action: 'hash' },
       { label: '🍦 Melto 3D · Conos Helado', hash: '#/melto', action: 'hash' },
@@ -77,6 +78,7 @@ const MENU_DATA: Record<string, SubmenuData> = {
     col2Title: 'Mundos & Cápsulas',
     col3Title: 'Estudio Angelica Proyect',
     explore: [
+      { label: '🔥 Blaze 3D · Noodles Picantes', hash: '#/blaze', action: 'hash' },
       { label: '🥥 KALAPA · Coconut Kaya 3D', hash: '#/kalapa', action: 'hash' },
       { label: '💿 Record Wall · Estante de Vinilos', hash: '#/recordwall', action: 'hash' },
       { label: '🥣 Poke Pal (Arma tu Bowl)', hash: '#/pokepal', action: 'hash' },
@@ -115,6 +117,7 @@ const NAV_ITEMS = [
 const SEARCH_SHORTCUTS: { label: string; hash?: string; slug?: string }[] = [
   { label: 'Chocolate Chip Cookie', slug: 'chocolate-chip' },
   { label: 'Red Velvet Cookie', slug: 'red-velvet' },
+  { label: 'Blaze 3D (Noodles Picantes)', hash: '#/blaze' },
   { label: 'KALAPA Coconut Kaya 3D', hash: '#/kalapa' },
   { label: 'Record Wall (Estante de Vinilos)', hash: '#/recordwall' },
   { label: 'Poke Pal (Arma tu Bowl)', hash: '#/pokepal' },
@@ -757,6 +760,13 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                     className="w-full py-3 rounded-xl bg-amber-600/15 text-amber-200 border border-amber-500/35 text-sm font-medium flex items-center justify-center gap-2"
                   >
                     <span>🌾 Oatmeal Raisin</span>
+                  </a>
+                  <a
+                    href="#/blaze"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-[#E2461E]/25 text-[#FFD2BE] border border-[#FF8F5C]/50 text-sm font-semibold flex items-center justify-center gap-2"
+                  >
+                    <span>🔥 Blaze 3D · Ramen Picante</span>
                   </a>
                   <a
                     href="#/kalapa"
