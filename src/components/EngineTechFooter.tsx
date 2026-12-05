@@ -68,6 +68,7 @@ export const EngineTechFooter: React.FC<EngineTechFooterProps> = ({ onCookieClic
           {/* Nav 2: Universos & Cápsulas */}
           <nav className="site-footer__nav" aria-label="Universos y Cápsulas">
             <span className="text-xs uppercase tracking-widest text-white/40 font-semibold mb-2 block">Moda &amp; Labs 3D</span>
+            <a href="#/kalapa" className="text-[#EBBE7C] hover:text-white transition-colors">KALAPA (Coconut Kaya 3D)</a>
             <a href="#/recordwall" className="text-white/90 hover:text-white transition-colors">Record Wall (Vinilos)</a>
             <a href="#/pokepal" className="text-[#f2766a] hover:text-white transition-colors">Poke Pal (Arma tu Bowl)</a>
             <a href="#/melto" className="text-[#f8cdd6] hover:text-white transition-colors">Melto 3D</a>

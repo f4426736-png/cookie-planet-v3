@@ -92,12 +92,15 @@
       position: absolute;
       inset: 0;
       overflow: hidden;
-      display: none;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
       z-index: 1;
     }
 
     .slide.active {
-      display: block;
+      visibility: visible;
+      opacity: 1;
       z-index: 2;
     }
 
@@ -287,6 +290,8 @@
       height: calc(52 * var(--n));
       display: grid;
       place-items: center;
+      touch-action: manipulation;
+      z-index: 20;
       filter: drop-shadow(0 1px 6px rgba(90, 70, 40, 0.18));
     }
 
@@ -389,12 +394,6 @@
         <button type="button" class="tab-btn" data-index="3">Strawberry</button>
         <span class="tab-underline" id="tabUnderline" aria-hidden="true"></span>
       </nav>
-
-      <div class="account-links reveal-hidden" id="uiAccount">
-        <a href="#">Cart</a>
-        <span class="account-sep" aria-hidden="true">|</span>
-        <a href="#">Register</a>
-      </div>
     </header>
 
     <button type="button" class="nav-arrow prev reveal-hidden" id="prevBtn" aria-label="Previous flavour">
@@ -556,8 +555,18 @@
       let isMobileMode = false;
       let currentIndex = 0;
       let transitioning = false;
+      let activeTransition = null;
       let lastInteraction = 0;
       let openingFinished = false;
+
+      // Preload & decode all 4 flavour sprite sheets immediately
+      FLAVOURS.forEach((flav) => {
+        const img = new Image();
+        img.src = flav.sheet;
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {});
+        }
+      });
 
       function createCroppedEl(sheetUrl, box, targetW) {
         const [bx, by, bw, bh] = box;
@@ -750,8 +759,12 @@
         return 1;
       }
 
-      function easeOutQuad(x) {
-        return 1 - (1 - x) * (1 - x);
+      function easeOutCubic(x) {
+        return 1 - Math.pow(1 - x, 3);
+      }
+
+      function easeInOutCubic(x) {
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
       }
 
       function clearSlideTransforms(slide) {
@@ -761,9 +774,37 @@
         });
       }
 
+      function finalizeActiveTransition() {
+        if (!activeTransition) return;
+        cancelAnimationFrame(activeTransition.rafId);
+        const { slideA, slideB, nextIndex } = activeTransition;
+
+        slideA.section.classList.remove('active');
+        slideA.section.style.visibility = 'hidden';
+        slideA.section.style.opacity = '0';
+        slideA.section.style.zIndex = '';
+        clearSlideTransforms(slideA);
+
+        slideB.section.classList.add('active');
+        slideB.section.style.visibility = 'visible';
+        slideB.section.style.opacity = '1';
+        slideB.section.style.zIndex = '2';
+        clearSlideTransforms(slideB);
+
+        currentIndex = nextIndex;
+        transitioning = false;
+        activeTransition = null;
+      }
+
       function goToFlavour(targetIndex, dirOverride = null) {
+        if (transitioning) {
+          finalizeActiveTransition();
+          // Recompute step when using +/- 1 relative to updated currentIndex
+          if (dirOverride === 1) targetIndex = currentIndex + 1;
+          else if (dirOverride === -1) targetIndex = currentIndex - 1;
+        }
         const nextIndex = ((targetIndex % FLAVOURS.length) + FLAVOURS.length) % FLAVOURS.length;
-        if (transitioning || nextIndex === currentIndex) return;
+        if (nextIndex === currentIndex) return;
         if (!openingFinished) finishOpeningImmediately();
 
         const dir = dirOverride !== null ? dirOverride : (nextIndex > currentIndex ? 1 : -1);
@@ -775,12 +816,14 @@
 
         if (reducedMotion.matches) {
           slideA.section.classList.remove('active');
-          slideA.section.style.display = 'none';
+          slideA.section.style.visibility = 'hidden';
+          slideA.section.style.opacity = '0';
           slideA.section.style.zIndex = '';
           clearSlideTransforms(slideA);
 
           slideB.section.classList.add('active');
-          slideB.section.style.display = 'block';
+          slideB.section.style.visibility = 'visible';
+          slideB.section.style.opacity = '1';
           slideB.section.style.zIndex = '2';
           clearSlideTransforms(slideB);
           currentIndex = nextIndex;
@@ -790,37 +833,39 @@
         transitioning = true;
         const frameW = 1440 * currentU;
 
-        slideB.section.style.display = 'block';
+        slideB.section.style.visibility = 'visible';
+        slideB.section.style.opacity = '1';
         slideB.section.style.zIndex = '1';
         slideB.section.style.clipPath = '';
 
-        slideA.section.style.display = 'block';
+        slideA.section.style.visibility = 'visible';
+        slideA.section.style.opacity = '1';
         slideA.section.style.zIndex = '2';
 
         const startTime = performance.now();
+        const DURATION = 560;
 
         function tick(now) {
           const dt = now - startTime;
-          const t = dt / 970;
-          const tClamped = Math.min(1, t);
-          const c = cover(tClamped);
+          const t = Math.min(1, dt / DURATION);
+          const c = easeInOutCubic(t);
 
-          // Clip A from right edge (forward) or left edge (back)
+          // Clip A immediately from right edge (forward) or left edge (back)
           if (dir === 1) {
             slideA.section.style.clipPath = `inset(0 ${(c * 100).toFixed(3)}% 0 0)`;
           } else {
             slideA.section.style.clipPath = `inset(0 0 0 ${(c * 100).toFixed(3)}%)`;
           }
 
-          // A drifts away
+          // A drifts away immediately
           const dxA = -dir * c * 0.14 * frameW;
           Object.values(slideA.layers).forEach((layer) => {
             layer.style.transform = `translate3d(${dxA.toFixed(2)}px, 0, 0)`;
           });
 
-          // B arrives with parallax
-          const p = Math.max(0, Math.min(1, (t - 0.5) / 0.42));
-          const k = easeOutQuad(p);
+          // B enters immediately with parallax (no 500ms wait)
+          const p = Math.min(1, t / 0.88);
+          const k = easeOutCubic(p);
           Object.entries(slideB.layers).forEach(([key, layer]) => {
             const factor = LAYER_FACTORS[key];
             const dxB = dir * (1 - k) * factor * frameW;
@@ -828,24 +873,16 @@
           });
 
           if (t < 1 || k < 1) {
-            requestAnimationFrame(tick);
+            if (activeTransition) {
+              activeTransition.rafId = requestAnimationFrame(tick);
+            }
           } else {
-            slideA.section.classList.remove('active');
-            slideA.section.style.display = 'none';
-            slideA.section.style.zIndex = '';
-            clearSlideTransforms(slideA);
-
-            slideB.section.classList.add('active');
-            slideB.section.style.display = 'block';
-            slideB.section.style.zIndex = '2';
-            clearSlideTransforms(slideB);
-
-            currentIndex = nextIndex;
-            transitioning = false;
+            finalizeActiveTransition();
           }
         }
 
-        requestAnimationFrame(tick);
+        activeTransition = { rafId: 0, slideA, slideB, nextIndex };
+        activeTransition.rafId = requestAnimationFrame(tick);
       }
 
       function markInteraction() {
@@ -900,10 +937,9 @@
         const uiSequence = [
           { el: document.getElementById('uiLogo'), delay: 250 },
           { el: document.getElementById('uiTabs'), delay: 330 },
-          { el: document.getElementById('uiAccount'), delay: 410 },
-          { el: document.getElementById('prevBtn'), delay: 490 },
-          { el: document.getElementById('shopNowBtn'), delay: 570 },
-          { el: document.getElementById('nextBtn'), delay: 650 },
+          { el: document.getElementById('prevBtn'), delay: 410 },
+          { el: document.getElementById('shopNowBtn'), delay: 490 },
+          { el: document.getElementById('nextBtn'), delay: 570 },
         ];
 
         uiSequence.forEach(({ el, delay }) => {

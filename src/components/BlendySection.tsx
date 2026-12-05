@@ -11,7 +11,6 @@ export const BlendySection: React.FC = () => {
         src="/blendy.html"
         title="Blendy — Real fruit smoothies"
         className="w-full h-full border-0 block"
-        loading="lazy"
       />
     </section>
   );

@@ -1,0 +1,3219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KALAPA — Coconut Kaya</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    @font-face {
+      font-family: 'Cormorant Garamond';
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url('/assets/fonts/cormorant-500.woff2') format('woff2');
+    }
+
+    @font-face {
+      font-family: 'Parisienne';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('/assets/fonts/parisienne-400.woff2') format('woff2');
+    }
+
+    @font-face {
+      font-family: 'Figtree';
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url('/assets/fonts/figtree-500.woff2') format('woff2');
+    }
+
+    @font-face {
+      font-family: 'Figtree';
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url('/assets/fonts/figtree-600.woff2') format('woff2');
+    }
+
+    :root {
+      --ink: #51372B;
+      --hero: #DED5C4;
+      --white: #F6F3EE;
+      --orbit: #EEE8DC;
+      --dark: #17130A;
+      --story: #E7DFD2;
+      --cream: #F3EEE6;
+      --body-brown: #6a4f42;
+      --pill-text: #1d150c;
+      --u: min(calc(100vw / 1440), calc(100vh / 900));
+      --um: min(calc(100vw / 390), calc(100vh / 844));
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      background: #DED5C4;
+      color: var(--ink);
+      font-family: 'Figtree', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button {
+      background: none;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    /* 1. #bg */
+    #bg {
+      z-index: 1;
+      background: #DED5C4;
+    }
+
+    /* 2. #heroImg + 3. #heroCv */
+    #heroImg {
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #heroCv {
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Mobile hero frame edge fades */
+    #heroMobileFades {
+      z-index: 3;
+      display: none;
+    }
+
+    .hero-fade {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 90px;
+      pointer-events: none;
+    }
+
+    #heroFadeTop {
+      background: linear-gradient(to bottom, #DED5C4, rgba(222, 213, 196, 0));
+    }
+
+    #heroFadeBottom {
+      background: linear-gradient(to top, #DED5C4, rgba(222, 213, 196, 0));
+    }
+
+    /* 4. #story */
+    #story {
+      z-index: 4;
+      visibility: hidden;
+      overflow: hidden;
+    }
+
+    #storyVid {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 30% 50%;
+      opacity: 0;
+    }
+
+    /* 5. #dissA */
+    #dissA {
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      visibility: hidden;
+    }
+
+    /* 6. #glow */
+    #glow {
+      z-index: 6;
+      visibility: hidden;
+    }
+
+    #glowPool {
+      position: absolute;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      filter: blur(calc(18 * var(--u)));
+      mix-blend-mode: screen;
+      opacity: 0;
+    }
+
+    /* 7. #orbitBack */
+    #orbitBack {
+      z-index: 7;
+      visibility: hidden;
+    }
+
+    #orbitSvg {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      overflow: visible;
+    }
+
+    /* 8. #gl */
+    #gl {
+      z-index: 8;
+      width: 100%;
+      height: 100%;
+      display: block;
+      visibility: hidden;
+    }
+
+    /* 9. #orbit */
+    #orbit {
+      z-index: 9;
+      visibility: hidden;
+    }
+
+    .serif-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      padding-left: 0.2em;
+    }
+
+    .script-line {
+      font-family: 'Parisienne', cursive;
+      font-weight: 400;
+    }
+
+    #orbitTitle,
+    #orbitSub {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      text-align: center;
+      color: var(--ink);
+      will-change: transform, opacity, filter;
+    }
+
+    #orbitTitle {
+      font-size: max(20px, calc(36 * var(--u)));
+      line-height: 1;
+    }
+
+    #orbitSub {
+      font-size: max(17px, calc(30 * var(--u)));
+      line-height: 1.15;
+    }
+
+    .orbit-callout {
+      position: absolute;
+      font-family: 'Parisienne', cursive;
+      font-weight: 400;
+      font-size: max(15px, calc(24 * var(--u)));
+      color: var(--ink);
+      white-space: nowrap;
+      line-height: 1.2;
+      will-change: opacity, filter;
+    }
+
+    .orbit-callout b {
+      display: inline-block;
+      width: 0.22em;
+      height: 0.22em;
+      border-radius: 50%;
+      background: var(--ink);
+      opacity: 0.8;
+      margin: 0 0.35em;
+      vertical-align: middle;
+    }
+
+    /* 10. #chunks */
+    #chunks {
+      z-index: 10;
+      visibility: hidden;
+    }
+
+    .chunk-wrap {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate(-50%, -50%);
+      will-change: transform, opacity;
+    }
+
+    .chunk-sprite {
+      background-repeat: no-repeat;
+      will-change: transform;
+    }
+
+    /* 11. #dissB */
+    #dissB {
+      z-index: 11;
+      width: 100%;
+      height: 100%;
+      visibility: hidden;
+    }
+
+    /* 12. #car */
+    #car {
+      z-index: 12;
+      color: var(--cream);
+      visibility: hidden;
+    }
+
+    #carTitle,
+    #carSub,
+    #carName,
+    #carDesc,
+    #carControls {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    #carTitle {
+      font-size: max(20px, calc(36 * var(--u)));
+      line-height: 1;
+    }
+
+    #carSub {
+      font-size: max(16px, calc(25 * var(--u)));
+      line-height: 1.15;
+    }
+
+    #carName {
+      font-size: max(24px, calc(38 * var(--u)));
+      line-height: 1.1;
+    }
+
+    #carDesc {
+      font-family: 'Figtree', system-ui, sans-serif;
+      font-weight: 500;
+      font-size: max(12px, calc(15 * var(--u)));
+      line-height: 1.3;
+      color: rgba(243, 238, 230, 0.88);
+    }
+
+    #carControls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(110 * var(--u));
+      pointer-events: auto;
+    }
+
+    .car-arrow {
+      width: max(32px, calc(40 * var(--u)));
+      height: max(32px, calc(40 * var(--u)));
+      border-radius: 50%;
+      border: 1.2px solid rgba(243, 238, 230, 0.75);
+      background: transparent;
+      display: grid;
+      place-items: center;
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .car-arrow:hover {
+      border-color: var(--cream);
+      background: rgba(243, 238, 230, 0.08);
+    }
+
+    .car-arrow svg {
+      width: 40%;
+      height: 40%;
+      display: block;
+    }
+
+    .pill-btn {
+      font-family: 'Figtree', system-ui, sans-serif;
+      font-weight: 600;
+      font-size: max(12px, calc(14 * var(--u)));
+      padding: calc(13 * var(--u)) calc(26 * var(--u));
+      min-height: 32px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    #addBasketBtn {
+      background: var(--cream);
+      color: var(--pill-text);
+    }
+
+    /* 13. #storyUI */
+    #storyUI {
+      z-index: 13;
+      visibility: hidden;
+    }
+
+    #storyText {
+      position: absolute;
+      left: 55.5%;
+      top: 24%;
+      width: min(40vw, calc(520 * var(--u)));
+      color: var(--ink);
+    }
+
+    #storyTitle {
+      font-size: max(22px, calc(40 * var(--u)));
+      line-height: 1.12;
+    }
+
+    #storySub {
+      font-size: max(18px, calc(31 * var(--u)));
+      margin-top: calc(10 * var(--u));
+      line-height: 1.15;
+    }
+
+    #storyPara {
+      font-family: 'Figtree', system-ui, sans-serif;
+      font-weight: 500;
+      font-size: max(13px, calc(16 * var(--u)));
+      line-height: 1.6;
+      color: var(--body-brown);
+      max-width: calc(440 * var(--u));
+      margin-top: calc(22 * var(--u));
+    }
+
+    #storyRule {
+      height: 1px;
+      width: 100%;
+      background: rgba(81, 55, 43, 0.18);
+      margin: calc(30 * var(--u)) 0 calc(26 * var(--u));
+    }
+
+    #storyStats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: calc(12 * var(--u));
+    }
+
+    .stat-num {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 500;
+      font-size: max(28px, calc(48 * var(--u)));
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .stat-lbl {
+      font-family: 'Figtree', system-ui, sans-serif;
+      font-weight: 500;
+      font-size: max(12px, calc(15 * var(--u)));
+      color: var(--body-brown);
+      margin-top: calc(4 * var(--u));
+    }
+
+    #shopNowBtn {
+      background: var(--ink);
+      color: var(--cream);
+      margin-top: calc(34 * var(--u));
+      pointer-events: auto;
+    }
+
+    /* 14. #nav */
+    #nav {
+      z-index: 14;
+      height: calc(110 * var(--u));
+      pointer-events: auto;
+      color: var(--ink);
+    }
+
+    .nav-lang {
+      position: absolute;
+      top: calc(34 * var(--u));
+      left: calc(42 * var(--u));
+      font-family: 'Figtree', system-ui, sans-serif;
+      font-weight: 500;
+      font-size: max(11px, calc(12 * var(--u)));
+      letter-spacing: 0.14em;
+      color: var(--ink);
+    }
+
+    .nav-center {
+      position: absolute;
+      top: calc(16 * var(--u));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .nav-palm {
+      width: max(24px, calc(34 * var(--u)));
+      height: auto;
+      margin-bottom: calc(4 * var(--u));
+      display: block;
+    }
+
+    .nav-wordmark {
+      font-size: max(17px, calc(26 * var(--u)));
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .nav-menu-btn {
+      position: absolute;
+      top: calc(34 * var(--u));
+      right: calc(42 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      gap: calc(12 * var(--u));
+      font-family: 'Figtree', system-ui, sans-serif;
+      font-weight: 500;
+      font-size: max(11px, calc(12 * var(--u)));
+      letter-spacing: 0.14em;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .nav-burger {
+      display: block;
+      width: max(16px, calc(20 * var(--u)));
+      height: max(6px, calc(7 * var(--u)));
+      border-top: 1.4px solid var(--ink);
+      border-bottom: 1.4px solid var(--ink);
+    }
+
+    /* Minimal index menu popover toggled by MENU */
+    #menuPopover {
+      position: fixed;
+      top: calc(74 * var(--u));
+      right: calc(42 * var(--u));
+      z-index: 30;
+      background: rgba(246, 243, 238, 0.94);
+      border: 1px solid rgba(81, 55, 43, 0.16);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 170px;
+      box-shadow: 0 18px 42px rgba(23, 19, 10, 0.14);
+      pointer-events: auto;
+    }
+
+    #menuPopover.open {
+      display: flex;
+    }
+
+    .menu-jump {
+      text-align: left;
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-family: 'Figtree', system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      transition: background-color 0.18s ease;
+    }
+
+    .menu-jump:hover {
+      background: rgba(81, 55, 43, 0.08);
+    }
+
+    /* 15. #hint */
+    #hint {
+      z-index: 15;
+    }
+
+    #hintLabel {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(26 * var(--u));
+      font-family: 'Figtree', system-ui, sans-serif;
+      font-weight: 500;
+      font-size: max(10px, calc(11 * var(--u)));
+      letter-spacing: 0.24em;
+      color: var(--ink);
+      opacity: 0.6;
+    }
+
+    /* Mobile portrait (< 820px and portrait) */
+    @media (max-width: 819px) and (orientation: portrait) {
+      .orbit-callout {
+        font-size: calc(15 * var(--um));
+      }
+
+      #carDesc {
+        white-space: normal;
+        width: 84vw;
+      }
+
+      #carControls {
+        gap: 22vw;
+      }
+
+      #storyVid {
+        height: 54%;
+        bottom: auto;
+      }
+
+      #storyText {
+        left: 7vw;
+        right: 7vw;
+        width: auto;
+        top: 56%;
+      }
+
+      #storyPara {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="bg" class="layer"></div>
+
+    <img
+      id="heroImg"
+      class="layer"
+      alt="KALAPA whole coconut"
+      src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261203_110247_1c233d48-f978-443f-b68a-6f1085fb7098.png&w=1920&q=85"
+    />
+
+    <canvas id="heroCv" class="layer"></canvas>
+
+    <div id="heroMobileFades" class="layer">
+      <div id="heroFadeTop" class="hero-fade"></div>
+      <div id="heroFadeBottom" class="hero-fade"></div>
+    </div>
+
+    <div id="story" class="layer">
+      <video
+        id="storyVid"
+        muted
+        loop
+        playsinline
+        crossorigin="anonymous"
+        preload="none"
+      ></video>
+    </div>
+
+    <canvas id="dissA" class="layer"></canvas>
+
+    <div id="glow" class="layer">
+      <div id="glowPool"></div>
+    </div>
+
+    <div id="orbitBack" class="layer">
+      <svg id="orbitSvg" aria-hidden="true">
+        <circle
+          id="orbitCircle"
+          fill="none"
+          stroke="#51372B"
+          stroke-opacity="0.38"
+          stroke-width="1.3"
+          stroke-dasharray="1.2 6.5"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+
+    <canvas id="gl" class="layer"></canvas>
+
+    <div id="orbit" class="layer">
+      <h2 id="orbitTitle" class="serif-title">COCONUT KAYA</h2>
+      <p id="orbitSub" class="script-line">stirred for four slow hours</p>
+      <div class="orbit-callout" data-i="0">Pandan-scented<b></b></div>
+      <div class="orbit-callout" data-i="1"><b></b>No preservatives</div>
+      <div class="orbit-callout" data-i="2">Fresh coconut milk<b></b></div>
+      <div class="orbit-callout" data-i="3"><b></b>Free-range eggs</div>
+      <div class="orbit-callout" data-i="4"><b></b>Four ingredients</div>
+    </div>
+
+    <div id="chunks" class="layer"></div>
+
+    <canvas id="dissB" class="layer"></canvas>
+
+    <div id="car" class="layer">
+      <h2 id="carTitle" class="serif-title">MADE BY THE SPOON</h2>
+      <p id="carSub" class="script-line">one clay pot at a time</p>
+      <div id="carName" class="script-line">Classic</div>
+      <p id="carDesc">Fresh coconut milk and eggs, stirred until silky.</p>
+      <div id="carControls">
+        <button type="button" class="car-arrow" id="carPrev" aria-label="Previous flavour">
+          <svg viewBox="0 0 16 16" fill="none" stroke="#F3EEE6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3 5 8l5 5" />
+          </svg>
+        </button>
+        <button type="button" class="pill-btn" id="addBasketBtn">Add to basket</button>
+        <button type="button" class="car-arrow" id="carNext" aria-label="Next flavour">
+          <svg viewBox="0 0 16 16" fill="none" stroke="#F3EEE6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 3 5 5-5 5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="storyUI" class="layer">
+      <div id="storyText">
+        <h2 id="storyTitle" class="serif-title">FROM A HAWKER<br />STALL</h2>
+        <p id="storySub" class="script-line">to your weekend table</p>
+        <p id="storyPara">A traditional recipe, passed down through generations. Made with simple, natural ingredients, for a rich, creamy taste that brings people together.</p>
+        <div id="storyRule"></div>
+        <div id="storyStats">
+          <div>
+            <div class="stat-num">5</div>
+            <div class="stat-lbl">ingredients</div>
+          </div>
+          <div>
+            <div class="stat-num">30</div>
+            <div class="stat-lbl">jars a batch</div>
+          </div>
+          <div>
+            <div class="stat-num">250g</div>
+            <div class="stat-lbl">every jar</div>
+          </div>
+        </div>
+        <button type="button" class="pill-btn" id="shopNowBtn">Shop now</button>
+      </div>
+    </div>
+
+    <nav id="nav" class="layer" aria-label="KALAPA navigation">
+      <span class="nav-lang">EN / ID</span>
+      <div class="nav-center">
+        <svg class="nav-palm" viewBox="0 0 40 30" fill="none" stroke="#51372B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 27 C14 21 22 13 33 4" />
+          <path d="M12 22 C8 19 6 16 5 12" />
+          <path d="M12 22 C16 23 19 25 22 28" />
+          <path d="M18 17 C13 13 10 10 8 6" />
+          <path d="M18 17 C23 18 27 20 31 23" />
+          <path d="M24 12 C19 8 16 5 14 2" />
+          <path d="M24 12 C29 12 33 13 36 16" />
+          <path d="M29 7 C26 4 24 3 23 1.5" />
+          <path d="M29 7 C33 7 36 8 38 10" />
+        </svg>
+        <span class="nav-wordmark serif-title">KALAPA</span>
+      </div>
+      <button type="button" class="nav-menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPopover">
+        <span>MENU</span>
+        <i class="nav-burger" aria-hidden="true"></i>
+      </button>
+    </nav>
+
+    <div id="menuPopover" role="menu" aria-label="Sections">
+      <button type="button" class="menu-jump" data-jump="hero">Hero</button>
+      <button type="button" class="menu-jump" data-jump="1">Lid Drop</button>
+      <button type="button" class="menu-jump" data-jump="2">Coconut Kaya</button>
+      <button type="button" class="menu-jump" data-jump="3">Flavours</button>
+      <button type="button" class="menu-jump" data-jump="9">Our Story</button>
+    </div>
+
+    <div id="hint" class="layer">
+      <span id="hintLabel">SCROLL</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const HF = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+    const imgProxy = (file, w) =>
+      `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(HF + file)}&w=${w}&q=85`;
+
+    const ASSETS = {
+      clipA60: HF + 'hf_20261203_120117_9e31ff2f-d21c-4974-966e-41a3a6fb618a.mp4',
+      clipB60: HF + 'hf_20261203_120121_343934eb-b6e7-448d-a3a3-c5ed272a4ce8.mp4',
+      clipA25: HF + 'hf_20261203_110520_af03bfb7-b779-46ab-bf3a-d5153167e9cb.mp4',
+      clipB25: HF + 'hf_20261203_110524_30f8b3f6-b9ee-47e6-8146-a3eef7d87e11.mp4',
+      storyVideo: HF + 'hf_20261203_110526_347468cc-5a8d-4f36-b0c7-4fb8c9aaed48.mp4',
+      storyPoster: imgProxy('hf_20261203_110405_4bf4c657-74df-4f8c-86a6-9b1183e7d58a.png', 1920),
+      chunksSheet: imgProxy('hf_20261203_110558_92470c32-4ba7-4f45-a855-64eddfb0a0b8.png', 2048),
+    };
+
+    const FLAVOURS = [
+      {
+        key: 'classic',
+        name: 'Classic',
+        desc: 'Fresh coconut milk and eggs, stirred until silky.',
+        glow: '#E0A85C',
+        ink: '#EBBE7C',
+        still: imgProxy('hf_20261203_110237_514d350d-72c2-4c09-b697-63160b8fc6ba.png', 2048),
+        glb: 'https://cdn.jsdelivr.net/gh/MahumSamar/kalapa-jars@v1/jar-classic.glb',
+      },
+      {
+        key: 'pandan',
+        name: 'Pandan',
+        desc: 'Fresh pandan leaves, stirred in for a soft green perfume.',
+        glow: '#86BC52',
+        ink: '#AED482',
+        still: imgProxy('hf_20261203_110336_e75370a1-6d99-42d2-8c84-5f16706e4fc6.png', 2048),
+        glb: 'https://cdn.jsdelivr.net/gh/MahumSamar/kalapa-jars@v1/jar-pandan.glb',
+      },
+      {
+        key: 'gula',
+        name: 'Gula Melaka',
+        desc: 'Dark palm sugar, cooked low until deep and glossy.',
+        glow: '#B0612C',
+        ink: '#D9965E',
+        still: imgProxy('hf_20261203_110339_75748393-5e42-4030-bb7a-e4c741d7bae7.png', 2048),
+        glb: 'https://cdn.jsdelivr.net/gh/MahumSamar/kalapa-jars@v1/jar-gula.glb',
+      },
+      {
+        key: 'coffee',
+        name: 'Coffee',
+        desc: 'Slow-roasted kopi beans folded into silky kaya.',
+        glow: '#8A5534',
+        ink: '#CFA07A',
+        still: imgProxy('hf_20261203_110344_3717fca4-7883-4254-a765-f263ae5e1b46.png', 2048),
+        glb: 'https://cdn.jsdelivr.net/gh/MahumSamar/kalapa-jars@v1/jar-coffee.glb',
+      },
+      {
+        key: 'salted',
+        name: 'Salted',
+        desc: 'A pinch of sea salt over fresh coconut cream.',
+        glow: '#EDE3CC',
+        ink: '#F4EDDF',
+        still: imgProxy('hf_20261203_110347_e6edf1a7-d811-41e0-9d85-e25bee17ad39.png', 2048),
+        glb: 'https://cdn.jsdelivr.net/gh/MahumSamar/kalapa-jars@v1/jar-salted.glb',
+      },
+      {
+        key: 'ube',
+        name: 'Ube',
+        desc: 'Purple yam, cooked low until smooth and velvety.',
+        glow: '#8C4FD4',
+        ink: '#BE92F2',
+        still: imgProxy('hf_20261203_110350_c7bdb905-afa4-479f-bd4a-bdfa3784607a.png', 2048),
+        glb: 'https://cdn.jsdelivr.net/gh/MahumSamar/kalapa-jars@v1/jar-ube.glb',
+      },
+    ];
+
+    const COLORS = {
+      hero: '#DED5C4',
+      white: '#F6F3EE',
+      orbit: '#EEE8DC',
+      dark: '#17130A',
+      story: '#E7DFD2',
+    };
+
+    // Math & Easing helpers
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const seg = (t, a, b) => clamp((t - a) / (b - a || 1), 0, 1);
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+    const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeOutBack = (t, s = 1.70158) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+
+    function hexToRgb(hex) {
+      const h = hex.replace('#', '');
+      return [
+        parseInt(h.slice(0, 2), 16),
+        parseInt(h.slice(2, 4), 16),
+        parseInt(h.slice(4, 6), 16),
+      ];
+    }
+
+    function lerpHex(hexA, hexB, t) {
+      const [r1, g1, b1] = hexToRgb(hexA);
+      const [r2, g2, b2] = hexToRgb(hexB);
+      const r = Math.round(lerp(r1, r2, t));
+      const g = Math.round(lerp(g1, g2, t));
+      const b = Math.round(lerp(b1, b2, t));
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    // Reduced motion
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let isReducedMotion = reducedMotionQuery.matches;
+    reducedMotionQuery.addEventListener('change', (e) => {
+      isReducedMotion = e.matches;
+    });
+
+    // Viewport state
+    let VW = window.innerWidth;
+    let VH = window.innerHeight;
+    let isMobile = VW < 820 && VH > VW;
+    let U = Math.min(VW / 1440, VH / 900);
+    let uM = Math.min(VW / 390, VH / 844);
+
+    // Elements
+    const bgEl = document.getElementById('bg');
+    const heroImg = document.getElementById('heroImg');
+    const heroCv = document.getElementById('heroCv');
+    const heroCtx = heroCv.getContext('2d', { alpha: false });
+    const heroMobileFades = document.getElementById('heroMobileFades');
+    const heroFadeTop = document.getElementById('heroFadeTop');
+    const heroFadeBottom = document.getElementById('heroFadeBottom');
+    const storyEl = document.getElementById('story');
+    const storyVid = document.getElementById('storyVid');
+    const dissACv = document.getElementById('dissA');
+    const dissACtx = dissACv.getContext('2d');
+    const glowEl = document.getElementById('glow');
+    const glowPool = document.getElementById('glowPool');
+    const orbitBack = document.getElementById('orbitBack');
+    const orbitSvg = document.getElementById('orbitSvg');
+    const orbitCircle = document.getElementById('orbitCircle');
+    const glCv = document.getElementById('gl');
+    const orbitEl = document.getElementById('orbit');
+    const orbitTitle = document.getElementById('orbitTitle');
+    const orbitSub = document.getElementById('orbitSub');
+    const calloutEls = Array.from(document.querySelectorAll('.orbit-callout'));
+    const chunksEl = document.getElementById('chunks');
+    const dissBCv = document.getElementById('dissB');
+    const dissBCtx = dissBCv.getContext('2d');
+    const carEl = document.getElementById('car');
+    const carTitle = document.getElementById('carTitle');
+    const carSub = document.getElementById('carSub');
+    const carName = document.getElementById('carName');
+    const carDesc = document.getElementById('carDesc');
+    const carControls = document.getElementById('carControls');
+    const carPrevBtn = document.getElementById('carPrev');
+    const carNextBtn = document.getElementById('carNext');
+    const addBasketBtn = document.getElementById('addBasketBtn');
+    const storyUI = document.getElementById('storyUI');
+    const storyTitle = document.getElementById('storyTitle');
+    const storySub = document.getElementById('storySub');
+    const storyPara = document.getElementById('storyPara');
+    const storyRule = document.getElementById('storyRule');
+    const statItems = Array.from(document.querySelectorAll('#storyStats > div'));
+    const shopNowBtn = document.getElementById('shopNowBtn');
+    const navEl = document.getElementById('nav');
+    const hintEl = document.getElementById('hint');
+    const hintLabel = document.getElementById('hintLabel');
+    const menuBtn = document.getElementById('menuBtn');
+    const menuPopover = document.getElementById('menuPopover');
+
+    // Orbit Chunks setup (section 8)
+    const CHUNK_BOXES = [
+      [117, 395, 533, 556],
+      [775, 322, 513, 650],
+      [1425, 439, 521, 518],
+      [345, 1126, 556, 585],
+      [1124, 1141, 565, 585],
+    ];
+    const CHUNK_LAYOUT = [
+      { rx: -0.62, ry: -0.60, rot: 14 },
+      { rx: 0.60, ry: -0.62, rot: -22 },
+      { rx: 0.98, ry: 0.10, rot: 8 },
+      { rx: 0.66, ry: 0.66, rot: -12 },
+      { rx: -0.70, ry: 0.62, rot: 18 },
+    ];
+    const chunkNodes = CHUNK_BOXES.map((box, i) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'chunk-wrap';
+      const sprite = document.createElement('div');
+      sprite.className = 'chunk-sprite';
+      sprite.style.backgroundImage = `url("${ASSETS.chunksSheet}")`;
+      wrap.appendChild(sprite);
+      chunksEl.appendChild(wrap);
+      return { wrap, sprite, box, cfg: CHUNK_LAYOUT[i], i };
+    });
+
+    const CALLOUT_DESKTOP = [
+      { rx: -1.14, ry: -0.50, align: 'right' },
+      { rx: 1.05, ry: -0.78, align: 'left' },
+      { rx: -1.12, ry: 0.50, align: 'right' },
+      { rx: 1.13, ry: 0.42, align: 'left' },
+      { rx: 0.50, ry: 1.02, align: 'left' },
+    ];
+    const CALLOUT_MOBILE = [
+      { rx: -0.48, ry: -1.32 },
+      { rx: 0.52, ry: -1.16 },
+      { rx: -0.50, ry: 1.20 },
+      { rx: 0.50, ry: 1.36 },
+      { rx: 0.00, ry: 1.56 },
+    ];
+
+    // -----------------------------------------------------------
+    // State machine & Input (Section 6)
+    // -----------------------------------------------------------
+    let heroP = 0;
+    let heroTarget = 0;
+    let T = 0;
+    let Tt = 0;
+    let lastStepTime = 0;
+    let lastWheelTime = 0;
+    let recentPeak = 0;
+    let heroLockActive = false;
+    let queuedStep = null; // { dir: 1|-1, time: number }
+    let storyVideoLoaded = false;
+    let storyVideoPlaying = false;
+
+    const SEGMENT_DURATIONS = [
+      1.2,  // 0->1
+      1.8,  // 1->2
+      1.6,  // 2->3
+      0.75, // 3->4
+      0.75, // 4->5
+      0.75, // 5->6
+      0.75, // 6->7
+      0.75, // 7->8
+      2.0,  // 8->9
+    ];
+
+    function getSegDuration(curT, dir) {
+      if (isReducedMotion) return 0.25;
+      const segIdx = dir > 0 ? Math.floor(curT) : Math.max(0, Math.ceil(curT) - 1);
+      return SEGMENT_DURATIONS[clamp(segIdx, 0, SEGMENT_DURATIONS.length - 1)];
+    }
+
+    function minWaitForState(curT) {
+      return curT >= 3 && curT <= 8 ? 1100 : 350;
+    }
+
+    function canStepNow(now) {
+      if (T !== Tt) return false;
+      return now - lastStepTime >= minWaitForState(T);
+    }
+
+    function executeStep(dir, now) {
+      if (T === 0 && Tt === 0) {
+        if (dir > 0 && heroTarget >= 1 && heroP >= 0.95) {
+          heroP = 1;
+          Tt = 1;
+          lastStepTime = now;
+          heroLockActive = true;
+          return true;
+        }
+        return false;
+      }
+
+      const nextT = clamp(Math.round(T) + dir, 0, 9);
+      if (nextT === Math.round(T)) return false;
+
+      if (Math.round(T) === 1 && nextT === 0) {
+        heroTarget = 0.97;
+      }
+      Tt = nextT;
+      lastStepTime = now;
+      return true;
+    }
+
+    function queueOrStep(dir, now, isNewGesture) {
+      if (T === 0 && Tt === 0) {
+        if (dir > 0 && heroTarget >= 1 && heroP >= 0.95 && isNewGesture) {
+          executeStep(1, now);
+        }
+        return;
+      }
+
+      if (heroLockActive && !isNewGesture) return;
+
+      if (canStepNow(now) && isNewGesture) {
+        heroLockActive = false;
+        executeStep(dir, now);
+      } else if (isNewGesture) {
+        queuedStep = { dir, time: now };
+      }
+    }
+
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const now = performance.now();
+        let dy = e.deltaY;
+        if (e.deltaMode === 1) dy *= 40;
+        else if (e.deltaMode === 2) dy *= VH;
+
+        if (Math.abs(dy) < 0.5) return;
+
+        const gap = now - lastWheelTime;
+        lastWheelTime = now;
+
+        const spike = Math.abs(dy) > Math.max(14, 1.8 * recentPeak);
+        recentPeak = Math.max(Math.abs(dy), recentPeak * 0.9);
+        const isNewGesture =
+          gap > 180 ||
+          spike ||
+          (Math.abs(dy) > 8 && now - lastStepTime > 1500);
+
+        if (isNewGesture) heroLockActive = false;
+
+        if (T === 0 && Tt === 0) {
+          if (dy > 0 && heroTarget >= 1 && heroP >= 0.95) {
+            queueOrStep(1, now, isNewGesture);
+          } else {
+            heroTarget = clamp(heroTarget + dy / 2400, 0, 1);
+            if (heroTarget >= 1 && heroP >= 0.95 && dy > 0 && !heroLockActive) {
+              executeStep(1, now);
+            }
+          }
+          return;
+        }
+
+        queueOrStep(dy > 0 ? 1 : -1, now, isNewGesture);
+      },
+      { passive: false }
+    );
+
+    // Touch input
+    let touchLastY = null;
+    let touchAccum = 0;
+    let touchStepped = false;
+
+    window.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        touchLastY = e.touches[0].clientY;
+        touchAccum = 0;
+        touchStepped = false;
+        heroLockActive = false;
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'touchmove',
+      (e) => {
+        if (touchLastY === null || e.touches.length !== 1) return;
+        e.preventDefault();
+        const curY = e.touches[0].clientY;
+        const dy = touchLastY - curY; // positive = swipe up = forward
+        touchLastY = curY;
+
+        if (T === 0 && Tt === 0) {
+          if (dy > 0 && heroTarget >= 1 && heroP >= 0.95) {
+            if (!touchStepped) {
+              touchStepped = executeStep(1, performance.now());
+            }
+          } else {
+            heroTarget = clamp(heroTarget + (dy * 2.4) / 2400, 0, 1);
+          }
+          return;
+        }
+
+        if (touchStepped) return;
+        touchAccum += dy;
+        if (Math.abs(touchAccum) >= 70) {
+          const dir = touchAccum > 0 ? 1 : -1;
+          touchStepped = true;
+          const now = performance.now();
+          if (canStepNow(now)) {
+            executeStep(dir, now);
+          } else {
+            queuedStep = { dir, time: now };
+          }
+        }
+      },
+      { passive: false }
+    );
+
+    window.addEventListener(
+      'touchend',
+      () => {
+        touchLastY = null;
+        touchAccum = 0;
+        touchStepped = false;
+      },
+      { passive: true }
+    );
+
+    // Keyboard input
+    window.addEventListener('keydown', (e) => {
+      const fwd = e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ';
+      const back = e.key === 'ArrowUp' || e.key === 'PageUp';
+      if (!fwd && !back) return;
+      e.preventDefault();
+      const now = performance.now();
+      const dir = fwd ? 1 : -1;
+
+      if (T === 0 && Tt === 0) {
+        if (dir > 0 && heroTarget >= 1 && heroP >= 0.95) {
+          executeStep(1, now);
+        } else {
+          heroTarget = clamp(heroTarget + dir * 0.16, 0, 1);
+          if (dir > 0 && heroTarget >= 1 && heroP >= 0.95) {
+            executeStep(1, now);
+          }
+        }
+        return;
+      }
+
+      if (canStepNow(now)) {
+        executeStep(dir, now);
+      } else {
+        queuedStep = { dir, time: now };
+      }
+    });
+
+    // Carousel arrows & buttons
+    carPrevBtn.addEventListener('click', () => {
+      if (T !== Tt || T < 3 || T > 8) return;
+      if (T > 3) {
+        Tt = Math.round(T) - 1;
+        lastStepTime = performance.now();
+      }
+    });
+
+    carNextBtn.addEventListener('click', () => {
+      if (T !== Tt || T < 3 || T > 8) return;
+      if (T < 8) {
+        Tt = Math.round(T) + 1;
+        lastStepTime = performance.now();
+      }
+    });
+
+    let basketTimer = null;
+    addBasketBtn.addEventListener('click', () => {
+      if (T < 3 || T > 8.1) return;
+      clearTimeout(basketTimer);
+      const flav = FLAVOURS[clamp(Math.round(T - 3), 0, 5)].name;
+      addBasketBtn.textContent = `${flav} added`;
+      basketTimer = setTimeout(() => {
+        addBasketBtn.textContent = 'Add to basket';
+      }, 1300);
+    });
+
+    shopNowBtn.addEventListener('click', () => {
+      heroTarget = 1;
+      heroP = 1;
+      T = 3;
+      Tt = 3;
+      glDirty = true;
+      lastStepTime = performance.now();
+    });
+
+    menuBtn.addEventListener('click', () => {
+      const open = menuPopover.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    menuPopover.addEventListener('click', (e) => {
+      const btn = e.target.closest('.menu-jump');
+      if (!btn) return;
+      const target = btn.dataset.jump;
+      menuPopover.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+      if (target === 'hero') {
+        Tt = 0;
+        T = 0;
+        heroTarget = 0;
+        heroP = 0;
+      } else {
+        heroTarget = 1;
+        heroP = 1;
+        Tt = Number(target);
+        T = Tt;
+      }
+      lastStepTime = performance.now();
+    });
+
+    window.addEventListener('pointerdown', (e) => {
+      if (menuPopover.classList.contains('open') && !e.target.closest('#menuPopover') && !e.target.closest('#menuBtn')) {
+        menuPopover.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // -----------------------------------------------------------
+    // Hero Video Pipeline (Section 10)
+    // -----------------------------------------------------------
+    const SPLIT = 0.66;
+    const clipData = [
+      { frames: [], total: 310, fallbackMode: false },
+      { frames: [], total: 310, fallbackMode: false },
+    ];
+    const bitmapCache = new Map(); // globalIdx -> { bmp, lastUsed }
+    const decodingSet = new Set();
+    let lastDrawnGlobalIdx = -1;
+    let lastHeroDrawKey = '';
+
+    function getHeroFrameFit() {
+      if (isMobile) {
+        const s = Math.min(1.9 * VW, 1.15 * VH) / 1920;
+        const fw = 1920 * s;
+        const fh = 1080 * s;
+        const fx = (VW - fw) / 2;
+        const fy = 0.46 * VH - fh / 2;
+        return { fx, fy, fw, fh, s };
+      }
+      const s = Math.max(VW / 1920, VH / 1080);
+      const fw = 1920 * s;
+      const fh = 1080 * s;
+      const fx = (VW - fw) / 2;
+      const fy = (VH - fh) / 2;
+      return { fx, fy, fw, fh, s };
+    }
+
+    function getGlobalFrameCount() {
+      return clipData[0].total + clipData[1].total;
+    }
+
+    function mapHeroPToGlobalIndex(p) {
+      const aTot = Math.max(1, clipData[0].total);
+      const bTot = Math.max(1, clipData[1].total);
+      if (p < SPLIT) {
+        const k = p / SPLIT;
+        return clamp(Math.round(k * (aTot - 1)), 0, aTot - 1);
+      }
+      const k = (p - SPLIT) / (1 - SPLIT);
+      return aTot + clamp(Math.round(k * (bTot - 1)), 0, bTot - 1);
+    }
+
+    function getBlobForGlobalIndex(gIdx) {
+      const aTot = clipData[0].total;
+      if (gIdx < aTot) return clipData[0].frames[gIdx] || null;
+      return clipData[1].frames[gIdx - aTot] || null;
+    }
+
+    function evictFarBitmaps(anchorIdx) {
+      if (bitmapCache.size <= 40) return;
+      const entries = Array.from(bitmapCache.entries()).sort(
+        (a, b) => Math.abs(b[0] - anchorIdx) - Math.abs(a[0] - anchorIdx)
+      );
+      while (bitmapCache.size > 40 && entries.length) {
+        const [idx, item] = entries.shift();
+        if (idx === lastDrawnGlobalIdx) continue;
+        item.bmp.close();
+        bitmapCache.delete(idx);
+      }
+    }
+
+    function pumpFrameDecoding() {
+      if (T >= 0.45) return;
+      const curIdx = mapHeroPToGlobalIndex(heroP);
+      const tgtIdx = mapHeroPToGlobalIndex(heroTarget);
+      const lo = Math.max(0, Math.min(curIdx, tgtIdx) - 2);
+      const hi = Math.min(getGlobalFrameCount() - 1, Math.max(curIdx, tgtIdx) + 28);
+
+      const candidates = [];
+      for (let i = lo; i <= hi; i++) {
+        if (!bitmapCache.has(i) && !decodingSet.has(i) && getBlobForGlobalIndex(i)) {
+          candidates.push(i);
+        }
+      }
+      candidates.sort((a, b) => Math.abs(a - curIdx) - Math.abs(b - curIdx));
+
+      for (const idx of candidates) {
+        if (decodingSet.size >= 10) break;
+        const blob = getBlobForGlobalIndex(idx);
+        if (!blob) continue;
+        decodingSet.add(idx);
+        createImageBitmap(blob)
+          .then((bmp) => {
+            decodingSet.delete(idx);
+            bitmapCache.set(idx, { bmp, lastUsed: performance.now() });
+            evictFarBitmaps(curIdx);
+          })
+          .catch(() => {
+            decodingSet.delete(idx);
+          });
+      }
+    }
+
+    function findClosestReadyGlobalIdx(neededIdx) {
+      if (bitmapCache.has(neededIdx)) return neededIdx;
+      let best = -1;
+      let bestDist = Infinity;
+      for (const idx of bitmapCache.keys()) {
+        const d = Math.abs(idx - neededIdx);
+        if (d < bestDist) {
+          bestDist = d;
+          best = idx;
+        }
+      }
+      return best;
+    }
+
+    // Fallback 25 fps <video> capture when WebCodecs fails
+    async function runFallbackClipCapture(clipIdx, url) {
+      clipData[clipIdx].total = 130;
+      clipData[clipIdx].fallbackMode = true;
+      const video = document.createElement('video');
+      video.crossOrigin = 'anonymous';
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      video.src = url;
+
+      await new Promise((resolve, reject) => {
+        video.onloadedmetadata = () => resolve();
+        video.onerror = () => reject(new Error('Fallback video load failed'));
+      }).catch(() => {});
+
+      if (!video.duration || !video.videoWidth) return;
+
+      const cv = document.createElement('canvas');
+      cv.width = 1440;
+      cv.height = 810;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      const total = 130;
+      clipData[clipIdx].total = total;
+
+      const captureAtCurrent = () =>
+        new Promise((res) => {
+          ctx.drawImage(video, 0, 0, 1440, 810);
+          cv.toBlob((blob) => res(blob), 'image/jpeg', 0.85);
+        });
+
+      // Pass 1: play at 2x with requestVideoFrameCallback if supported
+      if ('requestVideoFrameCallback' in video) {
+        video.playbackRate = 2.0;
+        await new Promise((resolve) => {
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            video.pause();
+            resolve();
+          };
+          const onFrame = async (_now, meta) => {
+            if (done) return;
+            const idx = clamp(Math.round((meta.mediaTime / video.duration) * (total - 1)), 0, total - 1);
+            if (!clipData[clipIdx].frames[idx]) {
+              const blob = await captureAtCurrent();
+              if (blob) clipData[clipIdx].frames[idx] = blob;
+            }
+            if (video.ended || meta.mediaTime >= video.duration - 0.04) {
+              finish();
+            } else {
+              video.requestVideoFrameCallback(onFrame);
+            }
+          };
+          video.onended = finish;
+          video.requestVideoFrameCallback(onFrame);
+          video.play().catch(finish);
+          setTimeout(finish, (video.duration * 1000) / 2 + 2500);
+        });
+      }
+
+      // Pass 2: fill any missing frames by seeking
+      for (let i = 0; i < total; i++) {
+        if (clipData[clipIdx].frames[i]) continue;
+        const targetTime = (i / (total - 1)) * Math.max(0.01, video.duration - 0.02);
+        await new Promise((res) => {
+          let settled = false;
+          const onSeeked = async () => {
+            if (settled) return;
+            settled = true;
+            const blob = await captureAtCurrent();
+            if (blob) clipData[clipIdx].frames[i] = blob;
+            res();
+          };
+          video.addEventListener('seeked', onSeeked, { once: true });
+          video.currentTime = targetTime;
+          setTimeout(onSeeked, 350);
+        });
+      }
+    }
+
+    // Progressive MP4 demux + WebCodecs worker source
+    const VIDEO_WORKER_SRC = `
+      const encoderCode = \`
+        let cv = null;
+        let ctx = null;
+        self.onmessage = async (e) => {
+          const { idx, bmp } = e.data;
+          try {
+            if (!cv) {
+              cv = new OffscreenCanvas(1440, 810);
+              ctx = cv.getContext('2d', { willReadFrequently: true });
+            }
+            ctx.drawImage(bmp, 0, 0, 1440, 810);
+            bmp.close();
+            const blob = await cv.convertToBlob({ type: 'image/jpeg', quality: 0.85 });
+            self.postMessage({ idx, blob });
+          } catch (err) {
+            try { bmp.close(); } catch {}
+            self.postMessage({ idx, blob: null });
+          }
+        };
+      \`;
+
+      let encWorkers = [];
+      let inlineCv = null;
+      let inlineCtx = null;
+
+      function initEncoders() {
+        try {
+          const url = URL.createObjectURL(new Blob([encoderCode], { type: 'application/javascript' }));
+          for (let i = 0; i < 3; i++) {
+            const w = new Worker(url);
+            encWorkers.push(w);
+          }
+        } catch {
+          encWorkers = [];
+        }
+      }
+      initEncoders();
+
+      function readU32(u8, o) {
+        return ((u8[o] << 24) | (u8[o + 1] << 16) | (u8[o + 2] << 8) | u8[o + 3]) >>> 0;
+      }
+      function readU64(u8, o) {
+        return readU32(u8, o) * 4294967296 + readU32(u8, o + 4);
+      }
+      function boxType(u8, o) {
+        return String.fromCharCode(u8[o], u8[o + 1], u8[o + 2], u8[o + 3]);
+      }
+
+      function* iterBoxes(u8, start, end) {
+        let p = start;
+        while (p + 8 <= end) {
+          let size = readU32(u8, p);
+          const type = boxType(u8, p + 4);
+          let hdr = 8;
+          if (size === 1) {
+            if (p + 16 > end) break;
+            size = readU64(u8, p + 8);
+            hdr = 16;
+          } else if (size === 0) {
+            size = end - p;
+          }
+          if (size < hdr || p + size > end) break;
+          yield { type, start: p, dataStart: p + hdr, end: p + size };
+          p += size;
+        }
+      }
+
+      function findBox(u8, start, end, target) {
+        for (const b of iterBoxes(u8, start, end)) {
+          if (b.type === target) return b;
+        }
+        return null;
+      }
+
+      function parseMoovVideo(u8) {
+        const moov = findBox(u8, 0, u8.length, 'moov');
+        if (!moov) throw new Error('No moov');
+
+        for (const trak of iterBoxes(u8, moov.dataStart, moov.end)) {
+          if (trak.type !== 'trak') continue;
+          const mdia = findBox(u8, trak.dataStart, trak.end, 'mdia');
+          if (!mdia) continue;
+          const hdlr = findBox(u8, mdia.dataStart, mdia.end, 'hdlr');
+          if (!hdlr || boxType(u8, hdlr.dataStart + 8) !== 'vide') continue;
+
+          const mdhd = findBox(u8, mdia.dataStart, mdia.end, 'mdhd');
+          let timescale = 60000;
+          if (mdhd) {
+            const ver = u8[mdhd.dataStart];
+            timescale = ver === 1 ? readU32(u8, mdhd.dataStart + 20) : readU32(u8, mdhd.dataStart + 12);
+          }
+
+          const minf = findBox(u8, mdia.dataStart, mdia.end, 'minf');
+          if (!minf) continue;
+          const stbl = findBox(u8, minf.dataStart, minf.end, 'stbl');
+          if (!stbl) continue;
+
+          const stsd = findBox(u8, stbl.dataStart, stbl.end, 'stsd');
+          const stts = findBox(u8, stbl.dataStart, stbl.end, 'stts');
+          const stsz = findBox(u8, stbl.dataStart, stbl.end, 'stsz');
+          const stsc = findBox(u8, stbl.dataStart, stbl.end, 'stsc');
+          const stco = findBox(u8, stbl.dataStart, stbl.end, 'stco');
+          const co64 = findBox(u8, stbl.dataStart, stbl.end, 'co64');
+          const stss = findBox(u8, stbl.dataStart, stbl.end, 'stss');
+
+          if (!stsd || !stts || !stsz || !stsc || (!stco && !co64)) throw new Error('Missing stbl boxes');
+
+          // stsd -> visual sample entry at stsd.dataStart + 8
+          const entryStart = stsd.dataStart + 8;
+          const entrySize = readU32(u8, entryStart);
+          const entryType = boxType(u8, entryStart + 4);
+          let codec = '';
+          let description = null;
+          let codedWidth = (u8[entryStart + 32] << 8) | u8[entryStart + 33];
+          let codedHeight = (u8[entryStart + 34] << 8) | u8[entryStart + 35];
+
+          for (const sub of iterBoxes(u8, entryStart + 86, entryStart + entrySize)) {
+            if (sub.type === 'avcC') {
+              description = u8.slice(sub.dataStart, sub.end);
+              const prof = description[1].toString(16).padStart(2, '0');
+              const comp = description[2].toString(16).padStart(2, '0');
+              const lvl = description[3].toString(16).padStart(2, '0');
+              codec = 'avc1.' + prof + comp + lvl;
+              break;
+            }
+            if (sub.type === 'hvcC') {
+              description = u8.slice(sub.dataStart, sub.end);
+              const space = description[1] >> 6;
+              const tier = (description[1] >> 5) & 1;
+              const idc = description[1] & 0x1f;
+              const lvl = description[12];
+              codec = entryType + '.' + idc + '.' + space + '.' + (tier ? 'H' : 'L') + lvl + '.B0';
+              break;
+            }
+          }
+          if (!codec || !description) throw new Error('Unsupported video codec box');
+
+          // stts
+          const sttsCount = readU32(u8, stts.dataStart + 4);
+          const durations = [];
+          for (let i = 0; i < sttsCount; i++) {
+            const cnt = readU32(u8, stts.dataStart + 8 + i * 8);
+            const delta = readU32(u8, stts.dataStart + 12 + i * 8);
+            for (let k = 0; k < cnt; k++) durations.push(delta);
+          }
+
+          // stsz
+          const fixedSize = readU32(u8, stsz.dataStart + 4);
+          const sampleCount = readU32(u8, stsz.dataStart + 8);
+          const sizes = new Uint32Array(sampleCount);
+          if (fixedSize > 0) {
+            sizes.fill(fixedSize);
+          } else {
+            for (let i = 0; i < sampleCount; i++) {
+              sizes[i] = readU32(u8, stsz.dataStart + 12 + i * 4);
+            }
+          }
+
+          // stco / co64
+          const chunkOffsets = [];
+          if (stco) {
+            const cc = readU32(u8, stco.dataStart + 4);
+            for (let i = 0; i < cc; i++) chunkOffsets.push(readU32(u8, stco.dataStart + 8 + i * 4));
+          } else {
+            const cc = readU32(u8, co64.dataStart + 4);
+            for (let i = 0; i < cc; i++) chunkOffsets.push(readU64(u8, co64.dataStart + 8 + i * 8));
+          }
+
+          // stsc
+          const stscCount = readU32(u8, stsc.dataStart + 4);
+          const stscEntries = [];
+          for (let i = 0; i < stscCount; i++) {
+            stscEntries.push({
+              firstChunk: readU32(u8, stsc.dataStart + 8 + i * 12) - 1,
+              spc: readU32(u8, stsc.dataStart + 12 + i * 12),
+            });
+          }
+
+          // stss
+          const syncSet = new Set();
+          if (stss) {
+            const sc = readU32(u8, stss.dataStart + 4);
+            for (let i = 0; i < sc; i++) syncSet.add(readU32(u8, stss.dataStart + 8 + i * 4) - 1);
+          }
+
+          // Build sample table
+          const samples = [];
+          let sIdx = 0;
+          let pts = 0;
+          let stscPtr = 0;
+          for (let c = 0; c < chunkOffsets.length && sIdx < sampleCount; c++) {
+            while (stscPtr + 1 < stscEntries.length && c >= stscEntries[stscPtr + 1].firstChunk) {
+              stscPtr++;
+            }
+            const spc = stscEntries[stscPtr].spc;
+            let off = chunkOffsets[c];
+            for (let k = 0; k < spc && sIdx < sampleCount; k++) {
+              const size = sizes[sIdx];
+              const dur = durations[sIdx] || durations[durations.length - 1] || 1000;
+              samples.push({
+                index: sIdx,
+                offset: off,
+                size,
+                timestamp: Math.round((pts * 1e6) / timescale),
+                duration: Math.round((dur * 1e6) / timescale),
+                isKey: stss ? syncSet.has(sIdx) : sIdx === 0,
+              });
+              off += size;
+              pts += dur;
+              sIdx++;
+            }
+          }
+
+          return { codec, description, codedWidth, codedHeight, samples };
+        }
+        throw new Error('No video track found');
+      }
+
+      async function fetchRange(url, start, end) {
+        const res = await fetch(url, { headers: { Range: 'bytes=' + start + '-' + end } });
+        if (!res.ok) throw new Error('Range fetch failed ' + res.status);
+        return new Uint8Array(await res.arrayBuffer());
+      }
+
+      async function findAndParseMoov(url, totalSize) {
+        const tailStart = Math.max(0, totalSize - 262144);
+        const tail = await fetchRange(url, tailStart, totalSize - 1);
+        for (let i = 4; i <= tail.length - 16; i++) {
+          if (tail[i] === 0x6d && tail[i + 1] === 0x6f && tail[i + 2] === 0x6f && tail[i + 3] === 0x76) {
+            const mSize = readU32(tail, i - 4);
+            const nextTag = boxType(tail, i + 8);
+            if (mSize >= 64 && (nextTag === 'mvhd' || nextTag === 'trak' || nextTag === 'iods')) {
+              const absStart = tailStart + i - 4;
+              if (i - 4 + mSize <= tail.length) {
+                return parseMoovVideo(tail.subarray(i - 4, i - 4 + mSize));
+              }
+              const fullMoov = await fetchRange(url, absStart, absStart + mSize - 1);
+              return parseMoovVideo(fullMoov);
+            }
+          }
+        }
+        // Fallback: check head 256 KB if moov is at start
+        const head = await fetchRange(url, 0, Math.min(262143, totalSize - 1));
+        for (const b of iterBoxes(head, 0, head.length)) {
+          if (b.type === 'moov') return parseMoovVideo(head.subarray(b.start, b.end));
+        }
+        const mbox = findBox(head, 0, head.length, 'moov');
+        if (mbox) return parseMoovVideo(head.subarray(mbox.start, mbox.end));
+        throw new Error('moov atom not located');
+      }
+
+      async function processClip(clipIdx, url) {
+        if (typeof VideoDecoder === 'undefined') {
+          self.postMessage({ type: 'fallback', clipIdx });
+          return;
+        }
+        const headRes = await fetch(url, { method: 'HEAD' });
+        const len = Number(headRes.headers.get('content-length') || 0);
+        if (!len) throw new Error('Missing content-length');
+
+        const track = await findAndParseMoov(url, len);
+        const cfg = {
+          codec: track.codec,
+          description: track.description,
+          codedWidth: track.codedWidth,
+          codedHeight: track.codedHeight,
+        };
+        const sup = await VideoDecoder.isConfigSupported(cfg);
+        if (!sup.supported) {
+          self.postMessage({ type: 'fallback', clipIdx });
+          return;
+        }
+
+        const samples = track.samples;
+        self.postMessage({ type: 'meta', clipIdx, total: samples.length });
+
+        let minOff = Infinity;
+        let maxEnd = 0;
+        for (const s of samples) {
+          if (s.offset < minOff) minOff = s.offset;
+          if (s.offset + s.size > maxEnd) maxEnd = s.offset + s.size;
+        }
+
+        const tsToIndex = new Map();
+        const sortedSamples = [...samples].sort((a, b) => a.timestamp - b.timestamp);
+        sortedSamples.forEach((s, outIdx) => tsToIndex.set(s.timestamp, outIdx));
+
+        let pendingEncodes = 0;
+        let finishedAllSamples = false;
+        let resolveDone;
+        const donePromise = new Promise((r) => { resolveDone = r; });
+
+        const checkDone = () => {
+          if (finishedAllSamples && decoder.decodeQueueSize === 0 && pendingEncodes === 0) {
+            resolveDone();
+          }
+        };
+
+        encWorkers.forEach((w) => {
+          w.onmessage = (e) => {
+            const { idx, blob } = e.data;
+            pendingEncodes--;
+            if (blob) self.postMessage({ type: 'frame', clipIdx, frameIdx: idx, blob });
+            checkDone();
+          };
+        });
+
+        let dequeueResolver = null;
+        const decoder = new VideoDecoder({
+          output: async (frame) => {
+            const outIdx = tsToIndex.has(frame.timestamp) ? tsToIndex.get(frame.timestamp) : 0;
+            try {
+              const bmp = await createImageBitmap(frame, {
+                resizeWidth: 1440,
+                resizeHeight: 810,
+                resizeQuality: 'high',
+              });
+              frame.close();
+              if (encWorkers.length > 0) {
+                pendingEncodes++;
+                encWorkers[outIdx % encWorkers.length].postMessage({ idx: outIdx, bmp }, [bmp]);
+              } else {
+                pendingEncodes++;
+                if (!inlineCv) {
+                  inlineCv = new OffscreenCanvas(1440, 810);
+                  inlineCtx = inlineCv.getContext('2d', { willReadFrequently: true });
+                }
+                inlineCtx.drawImage(bmp, 0, 0, 1440, 810);
+                bmp.close();
+                const blob = await inlineCv.convertToBlob({ type: 'image/jpeg', quality: 0.85 });
+                pendingEncodes--;
+                if (blob) self.postMessage({ type: 'frame', clipIdx, frameIdx: outIdx, blob });
+                checkDone();
+              }
+            } catch {
+              try { frame.close(); } catch {}
+              checkDone();
+            }
+          },
+          error: () => {
+            self.postMessage({ type: 'fallback', clipIdx });
+          },
+        });
+        decoder.ondequeue = () => {
+          if (dequeueResolver && decoder.decodeQueueSize <= 8) {
+            const r = dequeueResolver;
+            dequeueResolver = null;
+            r();
+          }
+        };
+        decoder.configure(cfg);
+
+        const bodyRes = await fetch(url, {
+          headers: { Range: 'bytes=' + minOff + '-' + (maxEnd - 1) },
+        });
+        if (!bodyRes.ok || !bodyRes.body) throw new Error('Body stream failed');
+        const reader = bodyRes.body.getReader();
+
+        let buf = new Uint8Array(0);
+        let bufStartOffset = minOff;
+        let nextSample = 0;
+
+        while (nextSample < samples.length) {
+          const s = samples[nextSample];
+          while (bufStartOffset + buf.length < s.offset + s.size) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            const merged = new Uint8Array(buf.length + value.length);
+            merged.set(buf, 0);
+            merged.set(value, buf.length);
+            buf = merged;
+          }
+          if (bufStartOffset + buf.length < s.offset + s.size) break;
+
+          if (decoder.decodeQueueSize >= 12) {
+            await new Promise((r) => { dequeueResolver = r; });
+          }
+
+          const relStart = s.offset - bufStartOffset;
+          const chunkData = buf.slice(relStart, relStart + s.size);
+          decoder.decode(
+            new EncodedVideoChunk({
+              type: s.isKey ? 'key' : 'delta',
+              timestamp: s.timestamp,
+              duration: s.duration,
+              data: chunkData,
+            })
+          );
+
+          // Discard consumed prefix periodically
+          const consumedEnd = relStart + s.size;
+          if (consumedEnd > 524288) {
+            buf = buf.slice(consumedEnd);
+            bufStartOffset += consumedEnd;
+          }
+          nextSample++;
+        }
+
+        await decoder.flush();
+        decoder.close();
+        finishedAllSamples = true;
+        checkDone();
+        await donePromise;
+        self.postMessage({ type: 'done', clipIdx });
+      }
+
+      self.onmessage = async (e) => {
+        const { clips } = e.data;
+        for (let i = 0; i < clips.length; i++) {
+          try {
+            await processClip(i, clips[i]);
+          } catch (err) {
+            self.postMessage({ type: 'fallback', clipIdx: i });
+          }
+        }
+      };
+    `;
+
+    function startHeroVideoCaching() {
+      const fallbackUrls = [ASSETS.clipA25, ASSETS.clipB25];
+      let fallbackStarted = [false, false];
+
+      try {
+        const wUrl = URL.createObjectURL(new Blob([VIDEO_WORKER_SRC], { type: 'application/javascript' }));
+        const worker = new Worker(wUrl);
+        worker.onmessage = (e) => {
+          const msg = e.data;
+          if (msg.type === 'meta') {
+            clipData[msg.clipIdx].total = msg.total;
+          } else if (msg.type === 'frame') {
+            clipData[msg.clipIdx].frames[msg.frameIdx] = msg.blob;
+          } else if (msg.type === 'fallback') {
+            if (!fallbackStarted[msg.clipIdx]) {
+              fallbackStarted[msg.clipIdx] = true;
+              runFallbackClipCapture(msg.clipIdx, fallbackUrls[msg.clipIdx]);
+            }
+          }
+        };
+        worker.onerror = () => {
+          fallbackUrls.forEach((u, i) => {
+            if (!fallbackStarted[i]) {
+              fallbackStarted[i] = true;
+              runFallbackClipCapture(i, u);
+            }
+          });
+        };
+        worker.postMessage({ clips: [ASSETS.clipA60, ASSETS.clipB60] });
+      } catch {
+        fallbackUrls.forEach((u, i) => runFallbackClipCapture(i, u));
+      }
+    }
+
+    startHeroVideoCaching();
+
+    // -----------------------------------------------------------
+    // Pixel Dissolves (Section 9)
+    // -----------------------------------------------------------
+    function makeDissolveGrid() {
+      const cs = Math.max(9, Math.round(0.012 * VW));
+      const cols = Math.ceil(VW / cs);
+      const rows = Math.ceil(VH / cs);
+      const rands = new Float32Array(cols * rows);
+      let seed = 7;
+      for (let i = 0; i < rands.length; i++) {
+        seed = (seed * 16807) % 2147483647;
+        rands[i] = (seed - 1) / 2147483646;
+      }
+      return { cs, cols, rows, rands };
+    }
+
+    let dissGrid = makeDissolveGrid();
+    const dissCache = {
+      A: { key: '' },
+      B: { key: '' },
+    };
+
+    function renderDissolve(canvas, ctx, cacheKeyName, progress, color, cx, cy) {
+      if (progress <= 0) {
+        if (canvas.style.visibility !== 'hidden') canvas.style.visibility = 'hidden';
+        dissCache[cacheKeyName].key = '';
+        return;
+      }
+      const pEff = isReducedMotion ? (progress >= 0.5 ? 1 : 0) : progress;
+      if (pEff <= 0) {
+        canvas.style.visibility = 'hidden';
+        dissCache[cacheKeyName].key = '';
+        return;
+      }
+
+      const key = `${pEff.toFixed(4)}|${color}|${Math.round(cx)}|${Math.round(cy)}|${VW}x${VH}`;
+      if (dissCache[cacheKeyName].key === key) {
+        if (canvas.style.visibility !== 'visible') canvas.style.visibility = 'visible';
+        return;
+      }
+      dissCache[cacheKeyName].key = key;
+      canvas.style.visibility = 'visible';
+
+      if (canvas.width !== VW || canvas.height !== VH) {
+        canvas.width = VW;
+        canvas.height = VH;
+      }
+
+      ctx.clearRect(0, 0, VW, VH);
+      if (pEff >= 0.999) {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, VW, VH);
+        return;
+      }
+
+      const { cs, cols, rows, rands } = dissGrid;
+      const maxD = Math.max(
+        Math.hypot(cx, cy),
+        Math.hypot(VW - cx, cy),
+        Math.hypot(cx, VH - cy),
+        Math.hypot(VW - cx, VH - cy)
+      ) || 1;
+
+      ctx.fillStyle = color;
+      let idx = 0;
+      for (let row = 0; row < rows; row++) {
+        const y = row * cs;
+        const dy = y + cs * 0.5 - cy;
+        for (let col = 0; col < cols; col++) {
+          const x = col * cs;
+          const dx = x + cs * 0.5 - cx;
+          const distNorm = Math.hypot(dx, dy) / maxD;
+          if (0.6 * distNorm + 0.4 * rands[idx] < pEff) {
+            ctx.fillRect(x, y, cs + 1, cs + 1);
+          }
+          idx++;
+        }
+      }
+    }
+
+    // -----------------------------------------------------------
+    // 3D Jars & Crisp Label Band (Section 7)
+    // -----------------------------------------------------------
+    const renderer = new THREE.WebGLRenderer({
+      canvas: glCv,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    const isSoftwareGl = (() => {
+      try {
+        const gl = renderer.getContext();
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+        const gpu = String(gl.getParameter(param));
+        return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+      } catch {
+        return false;
+      }
+    })();
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(VW, VH, false);
+
+    const scene = new THREE.Scene();
+    try {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      pmrem.dispose();
+    } catch {}
+
+    const hemiLight = new THREE.HemisphereLight(0xfff5e8, 0x3b281c, 0.75);
+    scene.add(hemiLight);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.05);
+    dirLight.position.set(-3, 5, 6);
+    scene.add(dirLight);
+    const rimLight = new THREE.DirectionalLight(0xffe8cc, 0.45);
+    rimLight.position.set(4, 2, -4);
+    scene.add(rimLight);
+
+    const camera = new THREE.PerspectiveCamera(18, VW / VH, 0.1, 100);
+    camera.position.set(0, 0, 10);
+    camera.lookAt(0, 0, 0);
+
+    function getWPP() {
+      return (2 * 10 * Math.tan((9 * Math.PI) / 180)) / VH;
+    }
+
+    function toFloat32Attr(attr) {
+      if (attr.array instanceof Float32Array && !attr.normalized) return attr;
+      const count = attr.count;
+      const itemSize = attr.itemSize;
+      const out = new Float32Array(count * itemSize);
+      for (let i = 0; i < count; i++) {
+        out[i * itemSize] = attr.getX(i);
+        if (itemSize >= 2) out[i * itemSize + 1] = attr.getY(i);
+        if (itemSize >= 3) out[i * itemSize + 2] = attr.getZ(i);
+        if (itemSize >= 4) out[i * itemSize + 3] = attr.getW(i);
+      }
+      return new THREE.BufferAttribute(out, itemSize);
+    }
+
+    function buildSplitJar(gltf) {
+      let srcMesh = null;
+      gltf.scene.updateMatrixWorld(true);
+      gltf.scene.traverse((obj) => {
+        if (!srcMesh && obj.isMesh) srcMesh = obj;
+      });
+      if (!srcMesh) throw new Error('No mesh in GLB');
+
+      const geom = srcMesh.geometry.clone();
+      geom.setAttribute('position', toFloat32Attr(geom.attributes.position));
+      if (geom.attributes.normal) geom.setAttribute('normal', toFloat32Attr(geom.attributes.normal));
+      if (geom.attributes.uv) geom.setAttribute('uv', toFloat32Attr(geom.attributes.uv));
+      geom.applyMatrix4(srcMesh.matrixWorld);
+
+      const nonIdx = geom.index ? geom.toNonIndexed() : geom;
+      nonIdx.computeBoundingBox();
+      const bb = nonIdx.boundingBox;
+      const center = new THREE.Vector3();
+      const size = new THREE.Vector3();
+      bb.getCenter(center);
+      bb.getSize(size);
+      const scale = 1 / (size.y || 1);
+      const aspect = (size.x || 0.735) / (size.y || 1);
+
+      const posAttr = nonIdx.attributes.position;
+      const normAttr = nonIdx.attributes.normal;
+      const uvAttr = nonIdx.attributes.uv;
+
+      // Center on bbox & scale to height 1 (y in -0.5..0.5)
+      for (let i = 0; i < posAttr.count; i++) {
+        posAttr.setXYZ(
+          i,
+          (posAttr.getX(i) - center.x) * scale,
+          (posAttr.getY(i) - center.y) * scale,
+          (posAttr.getZ(i) - center.z) * scale
+        );
+      }
+
+      // Compute widest radius in y [-0.17, 0.07] for label cylinder
+      let widestR = 0;
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i);
+        const y = posAttr.getY(i);
+        const z = posAttr.getZ(i);
+        if (y >= -0.17 && y <= 0.07) {
+          const r = Math.hypot(x, z);
+          if (r > widestR) widestR = r;
+        }
+      }
+      if (!widestR) widestR = aspect * 0.5;
+
+      const bodyPos = [];
+      const bodyNorm = [];
+      const bodyUv = [];
+      const lidPos = [];
+      const lidNorm = [];
+      const lidUv = [];
+
+      for (let i = 0; i < posAttr.count; i += 3) {
+        const cy = (posAttr.getY(i) + posAttr.getY(i + 1) + posAttr.getY(i + 2)) / 3;
+        const targetP = cy > 0.365 ? lidPos : bodyPos;
+        const targetN = cy > 0.365 ? lidNorm : bodyNorm;
+        const targetU = cy > 0.365 ? lidUv : bodyUv;
+
+        for (let k = 0; k < 3; k++) {
+          const idx = i + k;
+          targetP.push(posAttr.getX(idx), posAttr.getY(idx), posAttr.getZ(idx));
+          if (normAttr) targetN.push(normAttr.getX(idx), normAttr.getY(idx), normAttr.getZ(idx));
+          if (uvAttr) targetU.push(uvAttr.getX(idx), uvAttr.getY(idx));
+        }
+      }
+
+      const makeGeom = (p, n, u) => {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+        if (n.length) g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+        else g.computeVertexNormals();
+        if (u.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2));
+        return g;
+      };
+
+      const baseMat = Array.isArray(srcMesh.material) ? srcMesh.material[0] : srcMesh.material;
+      const bodyMat = baseMat.clone();
+      const lidMat = baseMat.clone();
+
+      const bodyMesh = new THREE.Mesh(makeGeom(bodyPos, bodyNorm, bodyUv), bodyMat);
+      const lidMesh = new THREE.Mesh(makeGeom(lidPos, lidNorm, lidUv), lidMat);
+
+      const lidGroup = new THREE.Group();
+      lidGroup.add(lidMesh);
+
+      const spinGroup = new THREE.Group();
+      spinGroup.add(bodyMesh);
+      spinGroup.add(lidGroup);
+
+      const root = new THREE.Group();
+      root.add(spinGroup);
+      root.visible = false;
+      scene.add(root);
+
+      return {
+        root,
+        spinGroup,
+        lidGroup,
+        bodyMat,
+        lidMat,
+        labelMat: null,
+        labelMesh: null,
+        widestR,
+        aspect,
+        ready: true,
+        isProcedural: false,
+        setBrightness(bright) {
+          bodyMat.color.setScalar(bright);
+          lidMat.color.setScalar(bright);
+          if (this.labelMat) this.labelMat.color.setScalar(bright);
+        },
+      };
+    }
+
+    const KAYA_FILL_COLORS = {
+      classic: '#c68436',
+      pandan: '#67983c',
+      gula: '#6c3416',
+      coffee: '#462614',
+      salted: '#ddd0b2',
+      ube: '#6b36a8',
+    };
+
+    function createFallbackLabelTex(flavour) {
+      const w = 1024;
+      const h = 384;
+      const cv = document.createElement('canvas');
+      cv.width = w;
+      cv.height = h;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#dec9a4';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(81,55,43,0.35)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(w * 0.27, 22, w * 0.46, h - 44);
+
+      ctx.fillStyle = '#51372B';
+      ctx.textAlign = 'center';
+      ctx.font = '500 44px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText('K A L A P A', w * 0.5, 118);
+
+      ctx.font = '600 18px "Figtree", sans-serif';
+      ctx.fillText('COCONUT KAYA', w * 0.5, 152);
+
+      ctx.fillStyle = flavour.glow;
+      ctx.fillRect(w * 0.42, 182, w * 0.16, 4);
+
+      ctx.fillStyle = '#51372B';
+      ctx.font = '400 50px "Parisienne", cursive';
+      ctx.fillText(flavour.name, w * 0.5, 250);
+
+      ctx.font = '500 16px "Figtree", sans-serif';
+      ctx.fillText('250g  •  ARTISANAL BATCH', w * 0.5, 310);
+
+      const tex = new THREE.CanvasTexture(cv);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function buildProceduralJar(flavour) {
+      const widestR = 0.365;
+      const aspect = 0.735;
+
+      const glassPts = [
+        new THREE.Vector2(0.0, -0.50),
+        new THREE.Vector2(0.28, -0.50),
+        new THREE.Vector2(0.355, -0.465),
+        new THREE.Vector2(widestR, -0.40),
+        new THREE.Vector2(widestR, 0.23),
+        new THREE.Vector2(0.345, 0.29),
+        new THREE.Vector2(0.285, 0.34),
+        new THREE.Vector2(0.285, 0.385),
+        new THREE.Vector2(0.26, 0.385),
+      ];
+      const glassGeom = new THREE.LatheGeometry(glassPts, 56);
+      const bodyMat = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        roughness: 0.14,
+        metalness: 0.02,
+        transparent: true,
+        opacity: 0.48,
+        depthWrite: false,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08,
+      });
+      const glassMesh = new THREE.Mesh(glassGeom, bodyMat);
+      glassMesh.renderOrder = 2;
+
+      const jamBaseColor = new THREE.Color(KAYA_FILL_COLORS[flavour.key] || flavour.glow);
+      const jamPts = [
+        new THREE.Vector2(0.0, -0.46),
+        new THREE.Vector2(0.305, -0.455),
+        new THREE.Vector2(0.335, -0.39),
+        new THREE.Vector2(0.335, 0.22),
+        new THREE.Vector2(0.305, 0.28),
+        new THREE.Vector2(0.0, 0.285),
+      ];
+      const jamGeom = new THREE.LatheGeometry(jamPts, 48);
+      const jamMat = new THREE.MeshStandardMaterial({
+        color: jamBaseColor.clone(),
+        roughness: 0.42,
+        metalness: 0.02,
+      });
+      const jamMesh = new THREE.Mesh(jamGeom, jamMat);
+      jamMesh.renderOrder = 1;
+
+      const lidPts = [
+        new THREE.Vector2(0.29, 0.355),
+        new THREE.Vector2(0.312, 0.36),
+        new THREE.Vector2(0.312, 0.478),
+        new THREE.Vector2(0.298, 0.496),
+        new THREE.Vector2(0.0, 0.50),
+      ];
+      const lidGeom = new THREE.LatheGeometry(lidPts, 56);
+      const lidBaseColor = new THREE.Color(0x1f1c19);
+      const lidMat = new THREE.MeshStandardMaterial({
+        color: lidBaseColor.clone(),
+        roughness: 0.36,
+        metalness: 0.2,
+      });
+      const lidMesh = new THREE.Mesh(lidGeom, lidMat);
+
+      const lidGroup = new THREE.Group();
+      lidGroup.add(lidMesh);
+
+      const yTop = 0.5 - 0.330 - 0.01;
+      const yBot = 0.5 - 0.804 + 0.01;
+      const cylH = Math.max(0.1, yTop - yBot);
+      const cylCenterY = (yTop + yBot) * 0.5;
+      const fallbackTex = createFallbackLabelTex(flavour);
+      const labelMat = new THREE.MeshStandardMaterial({
+        map: fallbackTex,
+        roughness: 0.86,
+        metalness: 0,
+      });
+      const labelMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(widestR * 1.012, widestR * 1.012, cylH, 96, 1, true, -Math.PI, Math.PI * 2),
+        labelMat
+      );
+      labelMesh.position.y = cylCenterY;
+      labelMesh.renderOrder = 3;
+
+      const spinGroup = new THREE.Group();
+      spinGroup.add(jamMesh);
+      spinGroup.add(glassMesh);
+      spinGroup.add(labelMesh);
+      spinGroup.add(lidGroup);
+
+      const root = new THREE.Group();
+      root.add(spinGroup);
+      root.visible = false;
+      scene.add(root);
+
+      return {
+        root,
+        spinGroup,
+        lidGroup,
+        bodyMat,
+        lidMat,
+        jamMat,
+        labelMat,
+        labelMesh,
+        labelTex: fallbackTex,
+        widestR,
+        aspect,
+        ready: true,
+        isProcedural: true,
+        setBrightness(bright) {
+          bodyMat.color.setScalar(bright);
+          lidMat.color.copy(lidBaseColor).multiplyScalar(bright);
+          jamMat.color.copy(jamBaseColor).multiplyScalar(bright);
+          if (this.labelMat) this.labelMat.color.setScalar(bright);
+        },
+      };
+    }
+
+    function buildCrispLabelTexture(img) {
+      const W = img.naturalWidth;
+      const H = img.naturalHeight;
+      const srcCv = document.createElement('canvas');
+      srcCv.width = W;
+      srcCv.height = H;
+      const srcCtx = srcCv.getContext('2d', { willReadFrequently: true });
+      srcCtx.drawImage(img, 0, 0);
+      const srcData = srcCtx.getImageData(0, 0, W, H).data;
+
+      const px = (x, y) => {
+        const ix = clamp(Math.round(x), 0, W - 1);
+        const iy = clamp(Math.round(y), 0, H - 1);
+        const i = (iy * W + ix) * 4;
+        return [srcData[i], srcData[i + 1], srcData[i + 2]];
+      };
+
+      // 1. Sample background at x=40 and x=W-41 across rows
+      let bgR = 0, bgG = 0, bgB = 0, bgCnt = 0;
+      for (let y = 40; y < H - 40; y += 16) {
+        const [r1, g1, b1] = px(40, y);
+        const [r2, g2, b2] = px(W - 41, y);
+        bgR += r1 + r2;
+        bgG += g1 + g2;
+        bgB += b1 + b2;
+        bgCnt += 2;
+      }
+      bgR /= bgCnt;
+      bgG /= bgCnt;
+      bgB /= bgCnt;
+
+      const diffFrom = (r, g, b, tr, tg, tb) => Math.hypot(r - tr, g - tg, b - tb);
+
+      let jarTop = H;
+      let jarBot = 0;
+      let minXAll = W;
+      let maxXAll = 0;
+      for (let y = 0; y < H; y += 2) {
+        for (let x = 20; x < W - 20; x += 4) {
+          const [r, g, b] = px(x, y);
+          if (diffFrom(r, g, b, bgR, bgG, bgB) > 70) {
+            if (y < jarTop) jarTop = y;
+            if (y > jarBot) jarBot = y;
+            if (x < minXAll) minXAll = x;
+            if (x > maxXAll) maxXAll = x;
+          }
+        }
+      }
+
+      if (jarBot <= jarTop) {
+        jarTop = Math.round(H * 0.12);
+        jarBot = Math.round(H * 0.9);
+      }
+      const jarH = jarBot - jarTop;
+
+      // 2. Label spans 0.330 to 0.804
+      const lblTop = Math.round(jarTop + 0.330 * jarH);
+      const lblBot = Math.round(jarTop + 0.804 * jarH);
+      const lblH = Math.max(10, lblBot - lblTop);
+      const midY = Math.round((lblTop + lblBot) / 2);
+
+      // 3. Find label left & right edges at middle row (threshold 60)
+      const [bgMidL_r, bgMidL_g, bgMidL_b] = px(40, midY);
+      const [bgMidR_r, bgMidR_g, bgMidR_b] = px(W - 41, midY);
+      const rowBgR = (bgMidL_r + bgMidR_r) * 0.5;
+      const rowBgG = (bgMidL_g + bgMidR_g) * 0.5;
+      const rowBgB = (bgMidL_b + bgMidR_b) * 0.5;
+
+      let leftEdge = minXAll;
+      let rightEdge = maxXAll;
+      for (let x = 20; x < W - 20; x++) {
+        const [r, g, b] = px(x, midY);
+        if (diffFrom(r, g, b, rowBgR, rowBgG, rowBgB) > 60) {
+          leftEdge = x;
+          break;
+        }
+      }
+      for (let x = W - 21; x >= 20; x--) {
+        const [r, g, b] = px(x, midY);
+        if (diffFrom(r, g, b, rowBgR, rowBgG, rowBgB) > 60) {
+          rightEdge = x;
+          break;
+        }
+      }
+
+      const cx = (leftEdge + rightEdge) * 0.5;
+      const radPx = Math.max(20, (rightEdge - leftEdge) * 0.5);
+
+      return { srcData, W, H, lblTop, lblBot, lblH, cx, radPx };
+    }
+
+    function createJarLabelBand(jar, stillImg) {
+      const parsed = buildCrispLabelTexture(stillImg);
+      const { srcData, W, H, lblTop, lblH, cx, radPx } = parsed;
+
+      const cylRadius = jar.widestR * 1.012;
+      const outW = 2048;
+      const outH = clamp(Math.round(outW / ((2 * Math.PI * cylRadius) / 0.5)), 256, 1024);
+
+      // Compute median kraft colour from plain paper rows near top (0.04..0.10)
+      const ksR = [];
+      const ksG = [];
+      const ksB = [];
+      const yPlain0 = Math.round(lblTop + 0.04 * lblH);
+      const yPlain1 = Math.round(lblTop + 0.10 * lblH);
+      for (let y = yPlain0; y <= yPlain1; y += 2) {
+        for (let x = Math.round(cx - radPx * 0.45); x <= Math.round(cx + radPx * 0.45); x += 8) {
+          const i = (clamp(y, 0, H - 1) * W + clamp(x, 0, W - 1)) * 4;
+          ksR.push(srcData[i]);
+          ksG.push(srcData[i + 1]);
+          ksB.push(srcData[i + 2]);
+        }
+      }
+      const med = (arr) => {
+        if (!arr.length) return 215;
+        arr.sort((a, b) => a - b);
+        return arr[Math.floor(arr.length / 2)];
+      };
+      const kraftR = med(ksR);
+      const kraftG = med(ksG);
+      const kraftB = med(ksB);
+
+      const outCv = document.createElement('canvas');
+      outCv.width = outW;
+      outCv.height = outH;
+      const outCtx = outCv.getContext('2d');
+      const imgData = outCtx.createImageData(outW, outH);
+      const dst = imgData.data;
+
+      // Fill background with median kraft colour
+      for (let i = 0; i < dst.length; i += 4) {
+        dst[i] = kraftR;
+        dst[i + 1] = kraftG;
+        dst[i + 2] = kraftB;
+        dst[i + 3] = 255;
+      }
+
+      const deg74 = (74 * Math.PI) / 180;
+      const deg64 = (64 * Math.PI) / 180;
+      const activeCols = new Uint8Array(outW);
+
+      for (let u = 0; u < outW; u++) {
+        const theta = (u / outW - 0.5) * 2 * Math.PI;
+        const absT = Math.abs(theta);
+        if (absT > deg74) continue;
+        activeCols[u] = 1;
+
+        const alpha = absT <= deg64 ? 1 : clamp(1 - (absT - deg64) / (deg74 - deg64), 0, 1);
+        const sx = clamp(Math.round(cx + Math.sin(theta) * radPx), 0, W - 1);
+
+        for (let v = 0; v < outH; v++) {
+          const sy = clamp(Math.round(lblTop + (v / (outH - 1)) * (lblH - 1)), 0, H - 1);
+          const si = (sy * W + sx) * 4;
+          const di = (v * outW + u) * 4;
+          dst[di] = Math.round(lerp(kraftR, srcData[si], alpha));
+          dst[di + 1] = Math.round(lerp(kraftG, srcData[si + 1], alpha));
+          dst[di + 2] = Math.round(lerp(kraftB, srcData[si + 2], alpha));
+          dst[di + 3] = 255;
+        }
+      }
+
+      // 5. Flatten studio shading using plain-paper rows 0.04..0.10
+      let prof = new Float32Array(outW);
+      const r0 = Math.max(0, Math.round(outH * 0.04));
+      const r1 = Math.min(outH - 1, Math.round(outH * 0.10));
+      const rowCnt = Math.max(1, r1 - r0 + 1);
+      for (let u = 0; u < outW; u++) {
+        let sum = 0;
+        for (let v = r0; v <= r1; v++) {
+          const di = (v * outW + u) * 4;
+          sum += 0.299 * dst[di] + 0.587 * dst[di + 1] + 0.114 * dst[di + 2];
+        }
+        prof[u] = sum / rowCnt;
+      }
+
+      // Smooth 3x with +-20px box filter
+      for (let pass = 0; pass < 3; pass++) {
+        const next = new Float32Array(outW);
+        for (let u = 0; u < outW; u++) {
+          let s = 0;
+          let c = 0;
+          for (let d = -20; d <= 20; d++) {
+            const k = (u + d + outW) % outW;
+            s += prof[k];
+            c++;
+          }
+          next[u] = s / c;
+        }
+        prof = next;
+      }
+
+      let pMax = 0;
+      for (let u = 0; u < outW; u++) {
+        if (activeCols[u] && prof[u] > pMax) pMax = prof[u];
+      }
+      if (pMax > 0) {
+        for (let u = 0; u < outW; u++) {
+          if (!activeCols[u]) continue;
+          const mult = clamp(pMax / Math.max(1, prof[u]), 1, 1.7);
+          for (let v = 0; v < outH; v++) {
+            const di = (v * outW + u) * 4;
+            dst[di] = Math.min(255, Math.round(dst[di] * mult));
+            dst[di + 1] = Math.min(255, Math.round(dst[di + 1] * mult));
+            dst[di + 2] = Math.min(255, Math.round(dst[di + 2] * mult));
+          }
+        }
+      }
+
+      outCtx.putImageData(imgData, 0, 0);
+
+      const tex = new THREE.CanvasTexture(outCv);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      tex.needsUpdate = true;
+
+      // 6. Open CylinderGeometry positioned between label top (0.330) and bottom (0.804) with 0.01 padding
+      const yTop = 0.5 - 0.330 - 0.01;
+      const yBot = 0.5 - 0.804 + 0.01;
+      const cylH = Math.max(0.1, yTop - yBot);
+      const cylCenterY = (yTop + yBot) * 0.5;
+
+      const cylGeom = new THREE.CylinderGeometry(cylRadius, cylRadius, cylH, 160, 1, true, -Math.PI, Math.PI * 2);
+      const labelMat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.86,
+        metalness: 0,
+      });
+      const labelMesh = new THREE.Mesh(cylGeom, labelMat);
+      labelMesh.position.y = cylCenterY;
+      jar.spinGroup.add(labelMesh);
+      jar.labelMat = labelMat;
+      jar.labelTex = tex;
+    }
+
+    function applyLabelBandFromStill(jar, stillImg) {
+      if (jar.labelMesh && jar.spinGroup) {
+        jar.spinGroup.remove(jar.labelMesh);
+        jar.labelMesh.geometry?.dispose();
+        jar.labelMat?.dispose();
+        jar.labelTex?.dispose();
+        jar.labelMesh = null;
+        jar.labelMat = null;
+        jar.labelTex = null;
+      }
+      createJarLabelBand(jar, stillImg);
+      jar.labelMesh = jar.spinGroup.children[jar.spinGroup.children.length - 1] || null;
+      if (jar.labelMesh) jar.labelMesh.renderOrder = 3;
+    }
+
+    const jars = FLAVOURS.map((flav) => buildProceduralJar(flav));
+    let readyJarCount = jars.length;
+    let jarVersion = 1;
+    let glDirty = true;
+
+    const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+
+    function loadCrossOriginImg(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    async function loadAllJarsConcurrently() {
+      const loader = new GLTFLoader();
+      if (MeshoptDecoder && MeshoptDecoder.ready) {
+        try {
+          await MeshoptDecoder.ready;
+        } catch {}
+      }
+      loader.setMeshoptDecoder(MeshoptDecoder);
+
+      const stillImgs = new Array(FLAVOURS.length).fill(null);
+
+      // Fetch stills in parallel so crisp labels appear rapidly on procedural + GLB jars
+      const stillPromises = FLAVOURS.map((flav, i) =>
+        loadCrossOriginImg(flav.still)
+          .then(async (stillImg) => {
+            stillImgs[i] = stillImg;
+            await nextFrame();
+            if (jars[i]) {
+              applyLabelBandFromStill(jars[i], stillImg);
+              if (jars[i].labelTex) renderer.initTexture(jars[i].labelTex);
+              jarVersion++;
+              glDirty = true;
+            }
+          })
+          .catch((err) => {
+            console.warn('Jar still warning:', flav.key, err);
+          })
+      );
+
+      // Load GLBs concurrently and upgrade each procedural jar seamlessly
+      const glbPromises = FLAVOURS.map((flav, i) =>
+        loader
+          .loadAsync(flav.glb)
+          .then(async (gltf) => {
+            await nextFrame();
+            const glbJar = buildSplitJar(gltf);
+            if (stillImgs[i]) {
+              await nextFrame();
+              applyLabelBandFromStill(glbJar, stillImgs[i]);
+            }
+            if (glbJar.labelTex) renderer.initTexture(glbJar.labelTex);
+            if (glbJar.bodyMat?.map) renderer.initTexture(glbJar.bodyMat.map);
+            if (glbJar.lidMat?.map) renderer.initTexture(glbJar.lidMat.map);
+
+            const oldJar = jars[i];
+            if (oldJar) {
+              glbJar.root.visible = oldJar.root.visible;
+              scene.remove(oldJar.root);
+            }
+            jars[i] = glbJar;
+            jarVersion++;
+            glDirty = true;
+          })
+          .catch((err) => {
+            console.warn('Jar GLB fallback active:', flav.key, err);
+          })
+      );
+
+      await Promise.allSettled([...stillPromises, ...glbPromises]);
+      glDirty = true;
+    }
+
+    loadAllJarsConcurrently();
+
+    // -----------------------------------------------------------
+    // Poses & Stage Helpers (Sections 7, 8, 11, 12, 13)
+    // -----------------------------------------------------------
+    function getHeroJarPose(aspect = 0.735) {
+      const { fx, fy, fw, fh } = getHeroFrameFit();
+      const bodyW = 0.209 * fw;
+      const h = bodyW / (aspect || 0.735);
+      const bottom = fy + 0.800 * fh;
+      return {
+        x: fx + 0.4995 * fw,
+        y: bottom - h * 0.5,
+        h,
+        rz: 0,
+      };
+    }
+
+    function getOrbitPose() {
+      return isMobile
+        ? { x: VW / 2, y: 0.4 * VH, h: 210 * uM, rz: -15 }
+        : { x: VW / 2, y: 0.455 * VH, h: 420 * U, rz: -15 };
+    }
+
+    function getCarPose() {
+      return isMobile
+        ? { x: VW / 2, y: 0.43 * VH, h: 230 * uM, rz: 0 }
+        : { x: VW / 2, y: 0.45 * VH, h: 340 * U, rz: 0 };
+    }
+
+    function lerpPose(a, b, t) {
+      return {
+        x: lerp(a.x, b.x, t),
+        y: lerp(a.y, b.y, t),
+        h: lerp(a.h, b.h, t),
+        rz: lerp(a.rz, b.rz, t),
+      };
+    }
+
+    function applyReveal(el, p, dy = 0, blurPx = 0) {
+      const e = easeOutCubic(p);
+      el.style.opacity = e.toFixed(4);
+      const uEff = Math.max(U, 0.6);
+      const ty = (1 - e) * dy * uEff;
+      el.style.transform = dy !== 0 ? `translate3d(0, ${ty.toFixed(2)}px, 0)` : '';
+      el.style.filter = blurPx > 0 ? `blur(${((1 - e) * blurPx).toFixed(2)}px)` : '';
+    }
+
+    function applyCenteredReveal(el, p, dy = 0, blurPx = 0) {
+      const e = easeOutCubic(p);
+      el.style.opacity = e.toFixed(4);
+      const uEff = Math.max(U, 0.6);
+      const ty = (1 - e) * dy * uEff;
+      el.style.transform = `translate3d(-50%, ${ty.toFixed(2)}px, 0)`;
+      el.style.filter = blurPx > 0 ? `blur(${((1 - e) * blurPx).toFixed(2)}px)` : '';
+    }
+
+    function lerpTable(table, dAbs) {
+      const clamped = clamp(dAbs, 0, table.length - 1);
+      const lo = Math.floor(clamped);
+      const hi = Math.min(table.length - 1, lo + 1);
+      return lerp(table[lo], table[hi], clamped - lo);
+    }
+
+    function handleResize() {
+      VW = window.innerWidth;
+      VH = window.innerHeight;
+      isMobile = VW < 820 && VH > VW;
+      U = Math.min(VW / 1440, VH / 900);
+      uM = Math.min(VW / 390, VH / 844);
+
+      heroCv.width = VW;
+      heroCv.height = VH;
+      lastHeroDrawKey = '';
+
+      dissGrid = makeDissolveGrid();
+      dissCache.A.key = '';
+      dissCache.B.key = '';
+
+      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(VW, VH, false);
+      camera.aspect = VW / VH;
+      camera.updateProjectionMatrix();
+
+      // Fit mobile/desktop heroImg & fades
+      if (isMobile) {
+        const { fx, fy, fw, fh } = getHeroFrameFit();
+        heroImg.style.left = `${fx}px`;
+        heroImg.style.top = `${fy}px`;
+        heroImg.style.width = `${fw}px`;
+        heroImg.style.height = `${fh}px`;
+        heroImg.style.objectFit = 'cover';
+        heroMobileFades.style.display = 'block';
+        heroFadeTop.style.top = `${fy}px`;
+        heroFadeBottom.style.top = `${fy + fh - 90}px`;
+      } else {
+        heroImg.style.left = '0px';
+        heroImg.style.top = '0px';
+        heroImg.style.width = '100%';
+        heroImg.style.height = '100%';
+        heroMobileFades.style.display = 'none';
+      }
+
+      glDirty = true;
+    }
+
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // -----------------------------------------------------------
+    // Main Render Loop (pure function of heroP & T)
+    // -----------------------------------------------------------
+    let prevClock = performance.now();
+    let prevRenderKey = '';
+
+    function getStageColor(tVal) {
+      if (tVal <= 0.45) return COLORS.hero;
+      if (tVal <= 1) return COLORS.white;
+      if (tVal <= 2.35) return lerpHex(COLORS.white, COLORS.orbit, easeOutCubic(seg(tVal, 1, 1.15)));
+      if (tVal <= 8.45) return COLORS.dark;
+      return COLORS.story;
+    }
+
+    function tick(now) {
+      const dt = Math.min(0.1, (now - prevClock) / 1000);
+      prevClock = now;
+
+      // 1. Advance queued gesture if ready
+      if (queuedStep) {
+        if (now - queuedStep.time > 1600) {
+          queuedStep = null;
+        } else if (canStepNow(now)) {
+          const q = queuedStep;
+          queuedStep = null;
+          executeStep(q.dir, now);
+        }
+      }
+
+      // 2. Ease heroP towards heroTarget
+      if (Math.abs(heroTarget - heroP) > 0.0002) {
+        heroP += (heroTarget - heroP) * (1 - Math.exp(-7 * dt));
+      } else {
+        heroP = heroTarget;
+      }
+
+      // 3. Advance T toward Tt without crossing integer boundary in one frame
+      if (T !== Tt) {
+        const dir = Tt > T ? 1 : -1;
+        const dur = getSegDuration(T, dir);
+        const speed = 1 / Math.max(0.05, dur);
+        const nextBoundary = dir > 0 ? Math.floor(T + 1e-6) + 1 : Math.ceil(T - 1e-6) - 1;
+        const step = dir * speed * dt;
+        const cand = T + step;
+        if (dir > 0) {
+          const cap = Math.min(Tt, nextBoundary);
+          T = cand >= cap ? cap : cand;
+        } else {
+          const cap = Math.max(Tt, nextBoundary);
+          T = cand <= cap ? cap : cand;
+        }
+        if (Math.abs(T - Tt) < 1e-5) T = Tt;
+      }
+
+      // Stage background colour
+      bgEl.style.backgroundColor = getStageColor(T);
+
+      // Nav & Hint
+      const navOp = 1 - seg(T, 0, 0.3);
+      navEl.style.opacity = navOp.toFixed(4);
+      navEl.style.visibility = navOp > 0.005 ? 'visible' : 'hidden';
+      navEl.style.pointerEvents = navOp > 0.2 ? 'auto' : 'none';
+
+      const hintOp = T > 0 ? 0 : 0.6 * (1 - seg(heroP, 0, 0.06));
+      hintLabel.style.opacity = hintOp.toFixed(4);
+      hintEl.style.visibility = hintOp > 0.005 ? 'visible' : 'hidden';
+
+      // Hero Canvas & Poster (visible only while T < 0.45)
+      if (T < 0.45) {
+        heroImg.style.visibility = 'visible';
+        heroCv.style.visibility = 'visible';
+        if (isMobile) heroMobileFades.style.display = 'block';
+
+        pumpFrameDecoding();
+        const effectiveP = T > 0 ? 1 : heroP;
+        const neededIdx = mapHeroPToGlobalIndex(effectiveP);
+        const readyIdx = findClosestReadyGlobalIdx(neededIdx);
+        const drawKey = `${readyIdx}|${VW}x${VH}|${isMobile ? 1 : 0}`;
+        if (readyIdx >= 0 && drawKey !== lastHeroDrawKey) {
+          const item = bitmapCache.get(readyIdx);
+          if (item) {
+            item.lastUsed = now;
+            const { fx, fy, fw, fh } = getHeroFrameFit();
+            heroCtx.fillStyle = COLORS.hero;
+            heroCtx.fillRect(0, 0, VW, VH);
+            heroCtx.drawImage(item.bmp, fx, fy, fw, fh);
+            lastDrawnGlobalIdx = readyIdx;
+            lastHeroDrawKey = drawKey;
+          }
+        }
+      } else {
+        heroImg.style.visibility = 'hidden';
+        heroCv.style.visibility = 'hidden';
+        heroMobileFades.style.display = 'none';
+      }
+
+      // Coordinates for poses
+      const classicAspect = jars[0]?.aspect || 0.735;
+      const heroPose = getHeroJarPose(classicAspect);
+      const orbitPose = getOrbitPose();
+      const carPose = getCarPose();
+
+      // Dissolve A (#dissA under 3D jars): White (0..0.45) & Dark (2..2.35)
+      if (T > 0 && T <= 0.45) {
+        const pWhite = easeInOutCubic(seg(T, 0, 0.45));
+        renderDissolve(dissACv, dissACtx, 'A', pWhite, COLORS.white, heroPose.x, heroPose.y);
+      } else if (T >= 2 && T <= 2.35) {
+        const pDark = easeInOutCubic(seg(T, 2, 2.35));
+        renderDissolve(dissACv, dissACtx, 'A', pDark, COLORS.dark, orbitPose.x, orbitPose.y);
+      } else {
+        renderDissolve(dissACv, dissACtx, 'A', 0, COLORS.white, 0, 0);
+      }
+
+      // Dissolve B (#dissB over 3D jars): Cream (8..8.45)
+      if (T >= 8 && T <= 8.45) {
+        const pCream = easeInOutCubic(seg(T, 8, 8.45));
+        renderDissolve(dissBCv, dissBCtx, 'B', pCream, COLORS.story, carPose.x, carPose.y);
+      } else {
+        renderDissolve(dissBCv, dissBCtx, 'B', 0, COLORS.story, 0, 0);
+      }
+
+      // ---------------------------------------------------------
+      // Orbit layer + Chunks (Section 8)
+      // ---------------------------------------------------------
+      if (T > 1 && T < 2.35) {
+        const orbitFade = 1 - seg(T, 2, 2.2);
+        orbitBack.style.visibility = 'visible';
+        orbitEl.style.visibility = 'visible';
+        chunksEl.style.visibility = 'visible';
+
+        const r = orbitPose.h * (isMobile ? 0.66 : 0.64);
+        const svgSize = r * 2 + 4;
+        orbitSvg.style.left = `${orbitPose.x.toFixed(1)}px`;
+        orbitSvg.style.top = `${orbitPose.y.toFixed(1)}px`;
+        orbitSvg.style.width = `${svgSize.toFixed(1)}px`;
+        orbitSvg.style.height = `${svgSize.toFixed(1)}px`;
+        orbitCircle.setAttribute('cx', (svgSize / 2).toFixed(2));
+        orbitCircle.setAttribute('cy', (svgSize / 2).toFixed(2));
+        orbitCircle.setAttribute('r', r.toFixed(2));
+        orbitBack.style.opacity = (easeOutCubic(seg(T, 1.1, 1.4)) * orbitFade).toFixed(4);
+
+        orbitEl.style.opacity = orbitFade.toFixed(4);
+        chunksEl.style.opacity = orbitFade.toFixed(4);
+
+        // Title & Subtitle positions
+        const ringBottom = orbitPose.y + r;
+        const titleTop = isMobile ? ringBottom + 0.78 * r : ringBottom + 58 * U;
+        orbitTitle.style.top = `${titleTop.toFixed(1)}px`;
+        applyCenteredReveal(orbitTitle, seg(T, 1.05, 1.5), 14, 10);
+
+        const titleRect = orbitTitle.getBoundingClientRect();
+        const subTop = titleTop + (titleRect.height || 36 * U) + 10 * Math.max(U, 0.6);
+        orbitSub.style.top = `${subTop.toFixed(1)}px`;
+        applyCenteredReveal(orbitSub, seg(T, 1.12, 1.55), 14, 8);
+
+        // Five Callouts
+        calloutEls.forEach((el, i) => {
+          const p = seg(T, 1.22 + 0.12 * i, 1.48 + 0.12 * i);
+          const e = easeOutCubic(p);
+          el.style.opacity = e.toFixed(4);
+          el.style.filter = `blur(${((1 - e) * 6).toFixed(2)}px)`;
+
+          if (isMobile) {
+            const c = CALLOUT_MOBILE[i];
+            const ax = orbitPose.x + c.rx * r;
+            const ay = orbitPose.y + c.ry * r;
+            const w = el.offsetWidth || 110;
+            const cx = clamp(ax, 8 + w * 0.5, VW - 8 - w * 0.5);
+            el.style.left = `${cx.toFixed(1)}px`;
+            el.style.top = `${ay.toFixed(1)}px`;
+            el.style.transform = 'translate(-50%, -50%)';
+          } else {
+            const c = CALLOUT_DESKTOP[i];
+            const ax = orbitPose.x + c.rx * r;
+            const ay = orbitPose.y + c.ry * r;
+            el.style.left = `${ax.toFixed(1)}px`;
+            el.style.top = `${ay.toFixed(1)}px`;
+            el.style.transform = c.align === 'right' ? 'translate(-100%, -50%)' : 'translate(0, -50%)';
+          }
+        });
+
+        // Five Coconut Chunks
+        const tSec = now / 1000;
+        const dispW = isMobile ? 54 * uM : 78 * U;
+        chunkNodes.forEach(({ wrap, sprite, box, cfg, i }) => {
+          const [bx, by, bw, bh] = box;
+          const dispH = dispW * (bh / bw);
+          const s = dispW / bw;
+
+          sprite.style.width = `${dispW.toFixed(2)}px`;
+          sprite.style.height = `${dispH.toFixed(2)}px`;
+          sprite.style.backgroundSize = `${(2048 * s).toFixed(2)}px ${(2048 * s).toFixed(2)}px`;
+          sprite.style.backgroundPosition = `${(-bx * s).toFixed(2)}px ${(-by * s).toFixed(2)}px`;
+
+          const p = seg(T, 1.12 + 0.05 * i, 1.35 + 0.05 * i);
+          const popScale = lerp(0.6, 1, easeOutBack(p, 1.6));
+          const popOp = easeOutCubic(p);
+
+          const bobY = Math.sin(2.1 * tSec + 1.7 * i) * 4 * Math.max(U, 0.6);
+          const bobRot = cfg.rot + Math.sin(1.6 * tSec + i) * 4;
+
+          wrap.style.left = `${(orbitPose.x + cfg.rx * r).toFixed(1)}px`;
+          wrap.style.top = `${(orbitPose.y + cfg.ry * r).toFixed(1)}px`;
+          wrap.style.opacity = popOp.toFixed(4);
+          wrap.style.transform = `translate3d(-50%, -50%, 0) scale(${popScale.toFixed(4)})`;
+          sprite.style.transform = `translate3d(0, ${bobY.toFixed(2)}px, 0) rotate(${bobRot.toFixed(2)}deg)`;
+        });
+      } else {
+        orbitBack.style.visibility = 'hidden';
+        orbitEl.style.visibility = 'hidden';
+        chunksEl.style.visibility = 'hidden';
+      }
+
+      // ---------------------------------------------------------
+      // Carousel UI & Glow (Section 11)
+      // ---------------------------------------------------------
+      const kCar = T >= 3 ? Math.min(Math.floor(T - 3), 4) : 0;
+      const fracCar = T >= 3 ? (T >= 8 ? 1 : T - 3 - kCar) : 0;
+      const posCar = T >= 8 ? 5 : T >= 3 ? kCar + easeOutQuart(fracCar) : 0;
+
+      if (T > 2.3 && T < 8.5) {
+        carEl.style.visibility = 'visible';
+        glowEl.style.visibility = 'visible';
+
+        const titleTop = (isMobile ? 0.08 : 0.075) * VH;
+        const fadeOut = 1 - seg(T, 8, 8.25);
+
+        carTitle.style.top = `${titleTop.toFixed(1)}px`;
+        applyCenteredReveal(carTitle, seg(T, 2.55, 2.95) * fadeOut, 14, 6);
+
+        const carTitleH = carTitle.getBoundingClientRect().height || 36 * U;
+        const subTop = titleTop + carTitleH + 12 * Math.max(U, 0.6);
+        carSub.style.top = `${subTop.toFixed(1)}px`;
+        applyCenteredReveal(carSub, seg(T, 2.6, 3) * fadeOut, 14, 0);
+
+        // Glow pool
+        const gLo = clamp(Math.floor(posCar), 0, 5);
+        const gHi = clamp(Math.ceil(posCar), 0, 5);
+        const gCol = lerpHex(FLAVOURS[gLo].glow, FLAVOURS[gHi].glow, posCar - gLo);
+        const glowOp = seg(T, 2.5, 3) * (1 - seg(T, 8, 8.3));
+        glowPool.style.width = `${(1.25 * carPose.h).toFixed(1)}px`;
+        glowPool.style.height = `${(0.3 * carPose.h).toFixed(1)}px`;
+        glowPool.style.top = `${(carPose.y + 0.47 * carPose.h).toFixed(1)}px`;
+        glowPool.style.background = `radial-gradient(closest-side, ${gCol}, transparent)`;
+        glowPool.style.opacity = glowOp.toFixed(4);
+
+        // Name & Description
+        const activeIdx = clamp(Math.round(posCar), 0, 5);
+        const activeFlav = FLAVOURS[activeIdx];
+        if (carName.textContent !== activeFlav.name) {
+          carName.textContent = activeFlav.name;
+          carDesc.textContent = activeFlav.desc;
+        }
+        carName.style.color = activeFlav.ink;
+
+        const nameTop = carPose.y + carPose.h * 0.5 + (isMobile ? 34 : 46) * Math.max(U, 0.55);
+        const nameOp = seg(T, 2.65, 3) * fadeOut * (1 - Math.sin(Math.PI * (T >= 8 ? 0 : fracCar)));
+        const nameTy = (1 - nameOp) * 10;
+
+        carName.style.top = `${nameTop.toFixed(1)}px`;
+        carName.style.opacity = nameOp.toFixed(4);
+        carName.style.transform = `translate3d(-50%, ${nameTy.toFixed(2)}px, 0)`;
+
+        const nameH = carName.getBoundingClientRect().height || 38 * U;
+        const descTop = nameTop + nameH + 10 * Math.max(U, 0.6);
+        carDesc.style.top = `${descTop.toFixed(1)}px`;
+        carDesc.style.opacity = nameOp.toFixed(4);
+        carDesc.style.transform = `translate3d(-50%, ${nameTy.toFixed(2)}px, 0)`;
+
+        const descH = carDesc.getBoundingClientRect().height || 20 * U;
+        const ctrlTop = descTop + descH + 22 * Math.max(U, 0.6);
+        carControls.style.top = `${ctrlTop.toFixed(1)}px`;
+        applyCenteredReveal(carControls, seg(T, 2.7, 3.05) * fadeOut, 14, 0);
+        carControls.style.pointerEvents = T >= 3 && T <= 8 ? 'auto' : 'none';
+      } else {
+        carEl.style.visibility = 'hidden';
+        glowEl.style.visibility = 'hidden';
+        carControls.style.pointerEvents = 'none';
+      }
+
+      // ---------------------------------------------------------
+      // Story Video & UI (Section 12)
+      // ---------------------------------------------------------
+      if (T > 8.4) {
+        storyEl.style.visibility = 'visible';
+        storyUI.style.visibility = 'visible';
+
+        if (!storyVideoLoaded) {
+          storyVideoLoaded = true;
+          storyVid.poster = ASSETS.storyPoster;
+          storyVid.src = ASSETS.storyVideo;
+        }
+        if (!storyVideoPlaying) {
+          storyVideoPlaying = true;
+          storyVid.play().catch(() => {});
+        }
+
+        storyVid.style.opacity = easeOutCubic(seg(T, 8.45, 8.7)).toFixed(4);
+
+        applyReveal(storyTitle, seg(T, 8.55, 8.8), 0, 10);
+        const storyItems = [storySub, storyPara, storyRule, ...statItems, shopNowBtn];
+        storyItems.forEach((el, i) => {
+          applyReveal(el, seg(T, 8.6 + 0.035 * i, 8.8 + 0.03 * i), 16, 0);
+        });
+        shopNowBtn.style.pointerEvents = T > 8.7 ? 'auto' : 'none';
+      } else {
+        storyEl.style.visibility = 'hidden';
+        storyUI.style.visibility = 'hidden';
+        shopNowBtn.style.pointerEvents = 'none';
+        if (storyVideoPlaying) {
+          storyVideoPlaying = false;
+          storyVid.pause();
+        }
+      }
+
+      // ---------------------------------------------------------
+      // Three.js Jars Pose & Conditional Render (Section 7)
+      // ---------------------------------------------------------
+      const showGl = T > 0 && T <= 8.45 && readyJarCount > 0;
+      const renderKey = `${T.toFixed(5)}|${VW}x${VH}|${readyJarCount}|${jarVersion}`;
+
+      if (!showGl) {
+        if (glCv.style.visibility !== 'hidden') glCv.style.visibility = 'hidden';
+        jars.forEach((j) => {
+          if (j) j.root.visible = false;
+        });
+      } else if (glDirty || renderKey !== prevRenderKey) {
+        glDirty = false;
+        prevRenderKey = renderKey;
+        glCv.style.visibility = 'visible';
+
+        const glFade = 1 - seg(T, 8.25, 8.45);
+        glCv.style.opacity = glFade.toFixed(4);
+
+        const WPP = getWPP();
+        const desktopSlots = [0, 0.17, 0.29, 0.39, 0.475, 0.55].map((f) => f * VW);
+        const mobileSlots = [0, 0.62, 1.05, 1.4, 1.7, 2.0].map((f) => f * 0.55 * VW);
+        const slotOffsets = isMobile ? mobileSlots : desktopSlots;
+        const slotScales = [1, 0.68, 0.64, 0.6, 0.57, 0.54];
+
+        for (let i = 0; i < jars.length; i++) {
+          const jar = jars[i];
+          if (!jar) continue;
+
+          if (i === 0) {
+            jar.root.visible = true;
+            let pose = heroPose;
+
+            // Lid drop (0 < T <= 1)
+            if (T <= 1) {
+              pose = heroPose;
+              if (T < 0.45) {
+                jar.lidGroup.visible = false;
+              } else {
+                jar.lidGroup.visible = true;
+                const lp = seg(T, 0.45, 0.85);
+                const lift = (1 - easeOutBack(lp, 1.15)) * ((pose.y + pose.h) / pose.h + 0.2);
+                jar.lidGroup.position.y = lift;
+              }
+              jar.spinGroup.rotation.y = 0;
+              jar.setBrightness(1);
+            } else {
+              jar.lidGroup.visible = true;
+              jar.lidGroup.position.y = 0;
+            }
+
+            // 1 < T <= 2: hero -> orbit
+            if (T > 1 && T <= 2) {
+              pose = lerpPose(heroPose, orbitPose, easeInOutCubic(seg(T, 1, 1.4)));
+              jar.spinGroup.rotation.y = 0;
+              jar.setBrightness(1);
+            } else if (T > 2 && T < 3) {
+              // 2 < T < 3: orbit -> carousel center
+              pose = lerpPose(orbitPose, carPose, easeInOutCubic(seg(T, 2.2, 2.8)));
+              jar.spinGroup.rotation.y = 0;
+              jar.setBrightness(1);
+            }
+
+            if (T < 3) {
+              jar.root.position.set((pose.x - VW * 0.5) * WPP, (VH * 0.5 - pose.y) * WPP, 0);
+              jar.root.scale.setScalar(pose.h * WPP);
+              jar.root.rotation.z = (pose.rz * Math.PI) / 180;
+              continue;
+            }
+          } else {
+            // Side jars hidden before T = 2.3
+            if (T <= 2.3) {
+              jar.root.visible = false;
+              continue;
+            }
+            jar.root.visible = true;
+            jar.lidGroup.visible = true;
+            jar.lidGroup.position.y = 0;
+          }
+
+          // T > 2.3 for side jars entering (T in 2.3..3) & T >= 3 carousel row for all jars
+          const entryRaw = clamp(seg(T, 2.3, 3) * 1.3 - 0.06 * i, 0, 1);
+          const entryE = i === 0 ? 1 : easeOutQuart(entryRaw);
+          const entryX = (1 - entryE) * 0.75 * VW;
+          const entrySpin = (1 - entryE) * Math.PI * 2;
+
+          const effectivePos = T >= 3 ? posCar : 0;
+          const d = i - effectivePos;
+          const dAbs = Math.abs(d);
+          const dSign = d === 0 ? 0 : Math.sign(d);
+
+          const xOff = dSign * lerpTable(slotOffsets, dAbs) + entryX;
+          const sc = lerpTable(slotScales, dAbs);
+          const yPx = carPose.y - (1 - sc) * carPose.h * 0.06;
+          let rzDeg = -dSign * (12 * Math.min(dAbs, 1) + 2 * Math.max(dAbs - 1, 0));
+
+          if (T >= 3 && dAbs < 0.5) {
+            rzDeg += Math.sin(2 * Math.PI * fracCar) * (1 - fracCar) * 5;
+          }
+
+          const bright = Math.max(0.18, lerp(1, 0.3, clamp(dAbs, 0, 1)) - 0.04 * Math.max(dAbs - 1, 0));
+          const glideSpin = T >= 3 && T < 8 ? -2 * Math.PI * (1 - easeOutQuart(fracCar)) : 0;
+          const rotY = glideSpin + entrySpin - clamp(d * 0.22, -0.5, 0.5);
+
+          jar.root.position.set(
+            (carPose.x + xOff - VW * 0.5) * WPP,
+            (VH * 0.5 - yPx) * WPP,
+            -dAbs * 0.12
+          );
+          jar.root.scale.setScalar(carPose.h * sc * WPP);
+          jar.root.rotation.z = (rzDeg * Math.PI) / 180;
+          jar.spinGroup.rotation.y = rotY;
+
+          jar.setBrightness(bright);
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
