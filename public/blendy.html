@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Blendy — Real fruit smoothies</title>
+  <style>
+    @font-face {
+      font-family: 'Poppins';
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url('/assets/fonts/poppins-500.woff2') format('woff2');
+    }
+
+    @font-face {
+      font-family: 'Poppins';
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url('/assets/fonts/poppins-600.woff2') format('woff2');
+    }
+
+    @font-face {
+      font-family: 'Poppins';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('/assets/fonts/poppins-700.woff2') format('woff2');
+    }
+
+    @font-face {
+      font-family: 'Baloo 2';
+      font-style: normal;
+      font-weight: 800;
+      font-display: swap;
+      src: url('/assets/fonts/baloo2-800.woff2') format('woff2');
+    }
+
+    :root {
+      --u: 1px;
+      --fy: 0px;
+      --n: clamp(0.5px, min(100vw / 1440, 100vh / 900), 1.3px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #C2B0DC;
+      color: #FFFFFF;
+      font-family: 'Poppins', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      touch-action: pan-y;
+    }
+
+    button, a {
+      background: none;
+      border: 0;
+      color: #FFFFFF;
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.85);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+    /* Full-viewport stage */
+    #stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      display: none;
+      z-index: 1;
+    }
+
+    .slide.active {
+      display: block;
+      z-index: 2;
+    }
+
+    .frame {
+      position: absolute;
+      left: calc(50% - 720 * var(--u));
+      top: calc(50% - 450 * var(--u) + var(--fy));
+      width: calc(1440 * var(--u));
+      height: calc(900 * var(--u));
+      pointer-events: none;
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+      will-change: transform;
+    }
+
+    .layer-word { z-index: 1; }
+    .layer-shadow { z-index: 2; }
+    .layer-bottle { z-index: 3; }
+    .layer-fruit { z-index: 4; }
+    .layer-corner {
+      z-index: 5;
+      filter: blur(calc(9 * var(--u)));
+    }
+
+    .flavour-word {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      color: #FFFFFF;
+      letter-spacing: 0.005em;
+    }
+
+    .floor-shadow {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(60, 40, 80, 0.22), transparent);
+      filter: blur(calc(4 * var(--u)));
+    }
+
+    .crop-el {
+      position: relative;
+      background-repeat: no-repeat;
+    }
+
+    .bottle-wrap {
+      position: absolute;
+    }
+
+    .piece-outer {
+      position: absolute;
+    }
+
+    .piece-outer.mirror {
+      transform: scaleX(-1);
+    }
+
+    .piece-bob {
+      animation-name: fruitBob;
+      animation-timing-function: ease-in-out;
+      animation-direction: alternate;
+      animation-iteration-count: infinite;
+      transform: rotate(var(--rot, 0deg));
+      will-change: transform;
+    }
+
+    @keyframes fruitBob {
+      0% {
+        transform: translateY(calc(-7 * var(--u))) rotate(calc(var(--rot, 0deg) - 3deg));
+      }
+      100% {
+        transform: translateY(calc(7 * var(--u))) rotate(calc(var(--rot, 0deg) + 3deg));
+      }
+    }
+
+    /* Fixed UI overlay */
+    #ui {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    #ui a, #ui button {
+      pointer-events: auto;
+    }
+
+    .ui-shadow {
+      text-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+    }
+
+    .header-row {
+      position: absolute;
+      left: calc(50 * var(--n));
+      right: calc(50 * var(--n));
+      top: calc(26 * var(--n));
+      height: calc(50 * var(--n));
+      display: flex;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: 'Baloo 2', system-ui, sans-serif;
+      font-weight: 800;
+      font-size: calc(51 * var(--n));
+      letter-spacing: -0.02em;
+      line-height: 1;
+      display: inline-block;
+      text-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+    }
+
+    .tabs-wrap {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: calc(88 * var(--n));
+      font-weight: 500;
+      font-size: calc(21 * var(--n));
+    }
+
+    .tab-btn {
+      padding: calc(6 * var(--n)) 0;
+      line-height: 1.2;
+      white-space: nowrap;
+      text-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+    }
+
+    .tab-underline {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 2 * var(--n));
+      height: 2px;
+      border-radius: 2px;
+      background: #FFFFFF;
+      box-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+      width: 0;
+      transform: translateX(0);
+      transition:
+        transform 0.6s cubic-bezier(0.65, 0, 0.35, 1),
+        width 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+      pointer-events: none;
+    }
+
+    .account-links {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: calc(22 * var(--n));
+      font-weight: 500;
+      font-size: calc(21 * var(--n));
+      white-space: nowrap;
+      text-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+    }
+
+    .account-sep {
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .shop-now {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(36 * var(--n));
+      font-weight: 600;
+      font-size: calc(21 * var(--n));
+      letter-spacing: 0.2em;
+      padding: calc(10 * var(--n)) calc(16 * var(--n));
+      line-height: 1.2;
+      white-space: nowrap;
+      text-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+    }
+
+    .nav-arrow {
+      position: absolute;
+      bottom: calc(30 * var(--n));
+      width: calc(52 * var(--n));
+      height: calc(52 * var(--n));
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 1px 6px rgba(90, 70, 40, 0.18));
+    }
+
+    .nav-arrow.prev { left: calc(36 * var(--n)); }
+    .nav-arrow.next { right: calc(36 * var(--n)); }
+
+    .nav-arrow svg {
+      width: calc(28 * var(--n));
+      height: calc(28 * var(--n));
+      display: block;
+    }
+
+    /* Opening reveal states using separate `translate` property */
+    .reveal-hidden {
+      opacity: 0;
+      translate: 0 14px;
+    }
+
+    .reveal-layer-hidden {
+      opacity: 0;
+    }
+
+    /* Mobile layout: <= 820px wide or taller than wide */
+    @media (max-width: 820px), (orientation: portrait) {
+      :root {
+        --n: 1px;
+      }
+
+      .header-row {
+        left: 20px;
+        right: 20px;
+        top: 16px;
+        height: 40px;
+      }
+
+      .logo {
+        font-size: 34px;
+      }
+
+      .account-links {
+        font-size: 15px;
+        gap: 10px;
+      }
+
+      .tabs-wrap {
+        top: 52px;
+        gap: 22px;
+        font-size: 15px;
+      }
+
+      .shop-now {
+        font-size: 15px;
+        bottom: 22px;
+      }
+
+      .nav-arrow {
+        width: 48px;
+        height: 48px;
+        bottom: 12px;
+      }
+
+      .nav-arrow.prev { left: 8px; }
+      .nav-arrow.next { right: 8px; }
+
+      .nav-arrow svg {
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .piece-bob {
+        animation: none !important;
+        transform: rotate(var(--rot, 0deg)) !important;
+      }
+
+      .tab-underline {
+        transition: none !important;
+      }
+
+      .reveal-hidden, .reveal-layer-hidden {
+        opacity: 1 !important;
+        translate: 0 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="stage" aria-label="Blendy flavour showcase"></main>
+
+  <div id="ui">
+    <header class="header-row">
+      <a href="#" class="logo reveal-hidden" id="uiLogo">Blendy</a>
+
+      <nav class="tabs-wrap reveal-hidden" id="uiTabs" aria-label="Flavour selection">
+        <button type="button" class="tab-btn" data-index="0" aria-current="true">Berry</button>
+        <button type="button" class="tab-btn" data-index="1">Kiwi</button>
+        <button type="button" class="tab-btn" data-index="2">Banana</button>
+        <button type="button" class="tab-btn" data-index="3">Strawberry</button>
+        <span class="tab-underline" id="tabUnderline" aria-hidden="true"></span>
+      </nav>
+
+      <div class="account-links reveal-hidden" id="uiAccount">
+        <a href="#">Cart</a>
+        <span class="account-sep" aria-hidden="true">|</span>
+        <a href="#">Register</a>
+      </div>
+    </header>
+
+    <button type="button" class="nav-arrow prev reveal-hidden" id="prevBtn" aria-label="Previous flavour">
+      <svg viewBox="0 0 28 28" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M24 14H4 M12 6l-8 8 8 8" />
+      </svg>
+    </button>
+
+    <a href="#" class="shop-now reveal-hidden" id="shopNowBtn">SHOP NOW</a>
+
+    <button type="button" class="nav-arrow next reveal-hidden" id="nextBtn" aria-label="Next flavour">
+      <svg viewBox="0 0 28 28" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 14h20 M16 6l8 8-8 8" />
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    (() => {
+      const HIGGS = (cdnUrl) =>
+        `https://images.higgs.ai/?default=1&output=webp&w=2048&q=85&url=${encodeURIComponent(cdnUrl)}`;
+
+      const FLAVOURS = [
+        {
+          id: 'berry',
+          word: 'Berry',
+          backdrop: '#C2B0DC',
+          sheet: HIGGS('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261117_053958_8803e421-29b1-4c24-8efd-54cae3f479b4.png'),
+          items: [
+            [233, 60, 598, 917],
+            [1209, 272, 569, 573],
+            [265, 1230, 579, 572],
+            [1192, 1192, 626, 641],
+          ],
+          bottle: { x: 518, y: 138, w: 372 },
+          pieces: [
+            { item: 2, x: 383, y: 178, w: 104, rot: 0, mirror: false, layer: 'fruit' },
+            { item: 3, x: 960, y: 232, w: 118, rot: 0, mirror: false, layer: 'fruit' },
+            { item: 1, x: 295, y: 478, w: 129, rot: -8, mirror: false, layer: 'fruit' },
+            { item: 1, x: 1247, y: 455, w: 123, rot: 15, mirror: false, layer: 'fruit' },
+            { item: 2, x: 968, y: 590, w: 110, rot: 30, mirror: false, layer: 'fruit' },
+            { item: 1, x: -15, y: 590, w: 255, rot: 0, mirror: false, layer: 'corner' },
+            { item: 3, x: 1282, y: 40, w: 200, rot: 0, mirror: false, layer: 'corner' },
+          ],
+        },
+        {
+          id: 'kiwi',
+          word: 'Kiwi',
+          backdrop: '#B4D58A',
+          sheet: HIGGS('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261117_053958_b5695e60-72da-4b5b-bfb7-a091d528af75.png'),
+          items: [
+            [217, 90, 610, 874],
+            [1204, 257, 619, 601],
+            [250, 1197, 619, 522],
+            [1200, 1186, 633, 650],
+          ],
+          bottle: { x: 504, y: 135, w: 403 },
+          pieces: [
+            { item: 2, x: 376, y: 170, w: 144, rot: -150, mirror: true, layer: 'fruit' },
+            { item: 3, x: 960, y: 228, w: 152, rot: 0, mirror: false, layer: 'fruit' },
+            { item: 1, x: 303, y: 460, w: 168, rot: 0, mirror: false, layer: 'fruit' },
+            { item: 2, x: 1187, y: 462, w: 148, rot: -25, mirror: false, layer: 'fruit' },
+            { item: 2, x: 946, y: 606, w: 150, rot: 10, mirror: true, layer: 'fruit' },
+            { item: 1, x: -10, y: 575, w: 260, rot: 0, mirror: false, layer: 'corner' },
+            { item: 3, x: 1285, y: 30, w: 200, rot: 0, mirror: false, layer: 'corner' },
+          ],
+        },
+        {
+          id: 'banana',
+          word: 'Banana',
+          backdrop: '#F3DA8A',
+          sheet: HIGGS('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261117_053958_6cf14029-4bce-4c9a-b9fc-1c5b185082e3.png'),
+          items: [
+            [194, 76, 579, 873],
+            [1205, 228, 596, 597],
+            [230, 1181, 624, 648],
+            [1193, 1182, 646, 659],
+          ],
+          bottle: { x: 512, y: 135, w: 383 },
+          pieces: [
+            { item: 1, x: 387, y: 147, w: 123, rot: 0, mirror: false, layer: 'fruit' },
+            { item: 2, x: 970, y: 223, w: 136, rot: -10, mirror: true, layer: 'fruit' },
+            { item: 3, x: 298, y: 483, w: 132, rot: 15, mirror: false, layer: 'fruit' },
+            { item: 2, x: 1245, y: 462, w: 150, rot: 20, mirror: false, layer: 'fruit' },
+            { item: 3, x: 950, y: 582, w: 130, rot: -12, mirror: false, layer: 'fruit' },
+            { item: 3, x: 0, y: 585, w: 235, rot: 0, mirror: false, layer: 'corner' },
+            { item: 1, x: 1280, y: 30, w: 190, rot: 0, mirror: false, layer: 'corner' },
+          ],
+        },
+        {
+          id: 'strawberry',
+          word: 'Strawberry',
+          backdrop: '#F2AFC0',
+          sheet: HIGGS('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261117_055135_cbfb5a8d-c52b-4358-a6ee-d941c6c42285.png'),
+          items: [
+            [226, 88, 594, 887],
+            [1190, 216, 561, 653],
+            [257, 1168, 604, 662],
+            [1240, 1169, 632, 686],
+          ],
+          bottle: { x: 512, y: 135, w: 386 },
+          pieces: [
+            { item: 1, x: 372, y: 142, w: 128, rot: 0, mirror: false, layer: 'fruit' },
+            { item: 2, x: 955, y: 225, w: 117, rot: 20, mirror: false, layer: 'fruit' },
+            { item: 3, x: 290, y: 455, w: 140, rot: -10, mirror: false, layer: 'fruit' },
+            { item: 3, x: 1250, y: 432, w: 135, rot: 15, mirror: false, layer: 'fruit' },
+            { item: 2, x: 962, y: 558, w: 146, rot: -15, mirror: false, layer: 'fruit' },
+            { item: 1, x: -10, y: 555, w: 245, rot: 0, mirror: false, layer: 'corner' },
+            { item: 1, x: 1285, y: 35, w: 200, rot: 20, mirror: false, layer: 'corner' },
+          ],
+        },
+      ];
+
+      const SHADOWS = [
+        { cx: 345, cy: 650, w: 170, h: 24 },
+        { cx: 720, cy: 708, w: 320, h: 30 },
+        { cx: 1318, cy: 638, w: 160, h: 22 },
+        { cx: 1045, cy: 760, w: 150, h: 22 },
+      ];
+
+      const COVER_TABLE = [
+        [0, 0],
+        [0.031, 0.006],
+        [0.134, 0.012],
+        [0.206, 0.023],
+        [0.278, 0.047],
+        [0.34, 0.07],
+        [0.412, 0.105],
+        [0.485, 0.158],
+        [0.546, 0.246],
+        [0.583, 0.55],
+        [0.62, 0.825],
+        [0.69, 0.9],
+        [0.79, 0.94],
+        [0.85, 0.956],
+        [0.93, 0.975],
+        [1, 1],
+      ];
+
+      const LAYER_FACTORS = {
+        word: 0.40,
+        shadow: 0.30,
+        bottle: 0.15,
+        fruit: 0.55,
+        corner: 0.75,
+      };
+
+      const stage = document.getElementById('stage');
+      const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+      const tabUnderline = document.getElementById('tabUnderline');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+
+      const measureCanvas = document.createElement('canvas');
+      const measureCtx = measureCanvas.getContext('2d');
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let currentU = 1;
+      let isMobileMode = false;
+      let currentIndex = 0;
+      let transitioning = false;
+      let lastInteraction = 0;
+      let openingFinished = false;
+
+      function createCroppedEl(sheetUrl, box, targetW) {
+        const [bx, by, bw, bh] = box;
+        const s = targetW / bw;
+        const el = document.createElement('div');
+        el.className = 'crop-el';
+        el.style.width = `calc(${targetW} * var(--u))`;
+        el.style.height = `calc(${(bh * s).toFixed(4)} * var(--u))`;
+        el.style.backgroundImage = `url("${sheetUrl}")`;
+        el.style.backgroundSize = `calc(${(2048 * s).toFixed(4)} * var(--u)) calc(${(2048 * s).toFixed(4)} * var(--u))`;
+        el.style.backgroundPosition = `calc(${(-bx * s).toFixed(4)} * var(--u)) calc(${(-by * s).toFixed(4)} * var(--u))`;
+        return el;
+      }
+
+      // Build all 4 stacked slide sections
+      const slides = FLAVOURS.map((flav, idx) => {
+        const section = document.createElement('section');
+        section.className = 'slide' + (idx === 0 ? ' active' : '');
+        section.style.backgroundColor = flav.backdrop;
+        section.setAttribute('aria-label', flav.word);
+
+        const frame = document.createElement('div');
+        frame.className = 'frame';
+
+        const wordLayer = document.createElement('div');
+        wordLayer.className = 'layer layer-word';
+        const wordEl = document.createElement('div');
+        wordEl.className = 'flavour-word';
+        wordEl.textContent = flav.word;
+        wordLayer.appendChild(wordEl);
+
+        const shadowLayer = document.createElement('div');
+        shadowLayer.className = 'layer layer-shadow';
+        SHADOWS.forEach((sh) => {
+          const el = document.createElement('div');
+          el.className = 'floor-shadow';
+          el.style.left = `calc(${sh.cx - sh.w / 2} * var(--u))`;
+          el.style.top = `calc(${sh.cy - sh.h / 2} * var(--u))`;
+          el.style.width = `calc(${sh.w} * var(--u))`;
+          el.style.height = `calc(${sh.h} * var(--u))`;
+          shadowLayer.appendChild(el);
+        });
+
+        const bottleLayer = document.createElement('div');
+        bottleLayer.className = 'layer layer-bottle';
+        const bottleWrap = document.createElement('div');
+        bottleWrap.className = 'bottle-wrap';
+        bottleWrap.style.left = `calc(${flav.bottle.x} * var(--u))`;
+        bottleWrap.style.top = `calc(${flav.bottle.y} * var(--u))`;
+        bottleWrap.appendChild(createCroppedEl(flav.sheet, flav.items[0], flav.bottle.w));
+        bottleLayer.appendChild(bottleWrap);
+
+        const fruitLayer = document.createElement('div');
+        fruitLayer.className = 'layer layer-fruit';
+        const cornerLayer = document.createElement('div');
+        cornerLayer.className = 'layer layer-corner';
+
+        flav.pieces.forEach((pc) => {
+          const outer = document.createElement('div');
+          outer.className = 'piece-outer' + (pc.mirror ? ' mirror' : '');
+          outer.style.left = `calc(${pc.x} * var(--u))`;
+          outer.style.top = `calc(${pc.y} * var(--u))`;
+
+          const inner = createCroppedEl(flav.sheet, flav.items[pc.item], pc.w);
+          inner.classList.add('piece-bob');
+          inner.style.setProperty('--rot', `${pc.rot}deg`);
+          const dur = (3.2 + Math.random() * 1.8).toFixed(3);
+          const delay = (-Math.random() * 4).toFixed(3);
+          inner.style.animationDuration = `${dur}s`;
+          inner.style.animationDelay = `${delay}s`;
+
+          outer.appendChild(inner);
+          if (pc.layer === 'corner') {
+            cornerLayer.appendChild(outer);
+          } else {
+            fruitLayer.appendChild(outer);
+          }
+        });
+
+        if (idx === 0 && !reducedMotion.matches) {
+          wordLayer.classList.add('reveal-layer-hidden');
+          shadowLayer.classList.add('reveal-layer-hidden');
+          bottleLayer.classList.add('reveal-layer-hidden');
+          fruitLayer.classList.add('reveal-layer-hidden');
+          cornerLayer.classList.add('reveal-layer-hidden');
+        }
+
+        frame.appendChild(wordLayer);
+        frame.appendChild(shadowLayer);
+        frame.appendChild(bottleLayer);
+        frame.appendChild(fruitLayer);
+        frame.appendChild(cornerLayer);
+        section.appendChild(frame);
+        stage.appendChild(section);
+
+        return {
+          section,
+          frame,
+          wordEl,
+          layers: {
+            word: wordLayer,
+            shadow: shadowLayer,
+            bottle: bottleLayer,
+            fruit: fruitLayer,
+            corner: cornerLayer,
+          },
+          flav,
+        };
+      });
+
+      function layoutWord(slide) {
+        const word = slide.flav.word;
+        measureCtx.font = '700 100px Poppins, system-ui, sans-serif';
+        const metrics = measureCtx.measureText(word);
+        const ink100 = (metrics.actualBoundingBoxLeft ?? 0) + (metrics.actualBoundingBoxRight ?? metrics.width);
+        const inkPerPx = ink100 / 100;
+
+        const vw = window.innerWidth;
+        const maxInkAt445 = 445 * inkPerPx;
+        let F = 445;
+
+        if (isMobileMode) {
+          const visibleW = Math.min(1440, vw / currentU) * 0.92;
+          if (maxInkAt445 > 1330) {
+            slide.wordEl.style.letterSpacing = '-0.035em';
+            F = Math.min(445, visibleW / inkPerPx);
+          } else {
+            slide.wordEl.style.letterSpacing = '0.005em';
+            F = Math.min(445, visibleW / inkPerPx);
+          }
+        } else {
+          if (maxInkAt445 > 1330) {
+            slide.wordEl.style.letterSpacing = '-0.035em';
+            F = Math.min(445, 1400 / inkPerPx);
+          } else {
+            slide.wordEl.style.letterSpacing = '0.005em';
+            F = 445;
+          }
+        }
+
+        const baseline = 403.5 + (0.698 * F) / 2;
+        const topDesign = baseline - 0.85 * F;
+
+        slide.wordEl.style.fontSize = `calc(${F.toFixed(3)} * var(--u))`;
+        slide.wordEl.style.top = `calc(${topDesign.toFixed(3)} * var(--u))`;
+      }
+
+      function updateUnderline(index) {
+        const activeTab = tabBtns[index];
+        if (!activeTab) return;
+        tabBtns.forEach((btn, i) => {
+          btn.setAttribute('aria-current', i === index ? 'true' : 'false');
+        });
+        tabUnderline.style.width = `${activeTab.offsetWidth}px`;
+        tabUnderline.style.transform = `translateX(${activeTab.offsetLeft}px)`;
+      }
+
+      function layoutAll() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        isMobileMode = vw <= 820 || vh > vw;
+
+        let fy = 0;
+        if (isMobileMode) {
+          currentU = Math.max(0.25, Math.min(vw / 640, (vh - 200) / 620));
+          fy = 8;
+        } else {
+          currentU = Math.max(0.2, Math.min(vw / 1440, vh / 900));
+          fy = 0;
+        }
+
+        document.documentElement.style.setProperty('--u', `${currentU}px`);
+        document.documentElement.style.setProperty('--fy', `${fy}px`);
+
+        slides.forEach(layoutWord);
+        updateUnderline(currentIndex);
+      }
+
+      function cover(t) {
+        const tc = Math.max(0, Math.min(1, t));
+        for (let i = 0; i < COVER_TABLE.length - 1; i++) {
+          const [t0, c0] = COVER_TABLE[i];
+          const [t1, c1] = COVER_TABLE[i + 1];
+          if (tc >= t0 && tc <= t1) {
+            const k = (tc - t0) / (t1 - t0 || 1);
+            const s = 3 * k * k - 2 * k * k * k;
+            return c0 + (c1 - c0) * s;
+          }
+        }
+        return 1;
+      }
+
+      function easeOutQuad(x) {
+        return 1 - (1 - x) * (1 - x);
+      }
+
+      function clearSlideTransforms(slide) {
+        slide.section.style.clipPath = '';
+        Object.values(slide.layers).forEach((layer) => {
+          layer.style.transform = '';
+        });
+      }
+
+      function goToFlavour(targetIndex, dirOverride = null) {
+        const nextIndex = ((targetIndex % FLAVOURS.length) + FLAVOURS.length) % FLAVOURS.length;
+        if (transitioning || nextIndex === currentIndex) return;
+        if (!openingFinished) finishOpeningImmediately();
+
+        const dir = dirOverride !== null ? dirOverride : (nextIndex > currentIndex ? 1 : -1);
+        const slideA = slides[currentIndex];
+        const slideB = slides[nextIndex];
+
+        updateUnderline(nextIndex);
+        document.body.style.backgroundColor = FLAVOURS[nextIndex].backdrop;
+
+        if (reducedMotion.matches) {
+          slideA.section.classList.remove('active');
+          slideA.section.style.display = 'none';
+          slideA.section.style.zIndex = '';
+          clearSlideTransforms(slideA);
+
+          slideB.section.classList.add('active');
+          slideB.section.style.display = 'block';
+          slideB.section.style.zIndex = '2';
+          clearSlideTransforms(slideB);
+          currentIndex = nextIndex;
+          return;
+        }
+
+        transitioning = true;
+        const frameW = 1440 * currentU;
+
+        slideB.section.style.display = 'block';
+        slideB.section.style.zIndex = '1';
+        slideB.section.style.clipPath = '';
+
+        slideA.section.style.display = 'block';
+        slideA.section.style.zIndex = '2';
+
+        const startTime = performance.now();
+
+        function tick(now) {
+          const dt = now - startTime;
+          const t = dt / 970;
+          const tClamped = Math.min(1, t);
+          const c = cover(tClamped);
+
+          // Clip A from right edge (forward) or left edge (back)
+          if (dir === 1) {
+            slideA.section.style.clipPath = `inset(0 ${(c * 100).toFixed(3)}% 0 0)`;
+          } else {
+            slideA.section.style.clipPath = `inset(0 0 0 ${(c * 100).toFixed(3)}%)`;
+          }
+
+          // A drifts away
+          const dxA = -dir * c * 0.14 * frameW;
+          Object.values(slideA.layers).forEach((layer) => {
+            layer.style.transform = `translate3d(${dxA.toFixed(2)}px, 0, 0)`;
+          });
+
+          // B arrives with parallax
+          const p = Math.max(0, Math.min(1, (t - 0.5) / 0.42));
+          const k = easeOutQuad(p);
+          Object.entries(slideB.layers).forEach(([key, layer]) => {
+            const factor = LAYER_FACTORS[key];
+            const dxB = dir * (1 - k) * factor * frameW;
+            layer.style.transform = `translate3d(${dxB.toFixed(2)}px, 0, 0)`;
+          });
+
+          if (t < 1 || k < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            slideA.section.classList.remove('active');
+            slideA.section.style.display = 'none';
+            slideA.section.style.zIndex = '';
+            clearSlideTransforms(slideA);
+
+            slideB.section.classList.add('active');
+            slideB.section.style.display = 'block';
+            slideB.section.style.zIndex = '2';
+            clearSlideTransforms(slideB);
+
+            currentIndex = nextIndex;
+            transitioning = false;
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      function markInteraction() {
+        lastInteraction = performance.now();
+      }
+
+      function finishOpeningImmediately() {
+        if (openingFinished) return;
+        openingFinished = true;
+        document.querySelectorAll('.reveal-hidden').forEach((el) => {
+          el.getAnimations().forEach((a) => a.cancel());
+          el.classList.remove('reveal-hidden');
+          el.style.opacity = '1';
+          el.style.translate = '0 0';
+        });
+        Object.values(slides[0].layers).forEach((layer) => {
+          layer.getAnimations().forEach((a) => a.cancel());
+          layer.classList.remove('reveal-layer-hidden');
+          layer.style.opacity = '1';
+          layer.style.transform = '';
+        });
+      }
+
+      function runOpeningSequence() {
+        if (openingFinished) return;
+        if (reducedMotion.matches) {
+          finishOpeningImmediately();
+          return;
+        }
+
+        const frameW = 1440 * currentU;
+        const ease = 'cubic-bezier(0.22, 0.8, 0.3, 1)';
+        const berryLayers = slides[0].layers;
+
+        Object.entries(berryLayers).forEach(([key, layer]) => {
+          layer.classList.remove('reveal-layer-hidden');
+          layer.style.opacity = '1';
+          const startX = LAYER_FACTORS[key] * frameW;
+          const anim = layer.animate(
+            [
+              { transform: `translate3d(${startX.toFixed(2)}px, 0, 0)` },
+              { transform: 'translate3d(0, 0, 0)' },
+            ],
+            { duration: 900, delay: 0, easing: ease, fill: 'both' }
+          );
+          anim.onfinish = () => {
+            layer.style.transform = '';
+            anim.cancel();
+          };
+        });
+
+        const uiSequence = [
+          { el: document.getElementById('uiLogo'), delay: 250 },
+          { el: document.getElementById('uiTabs'), delay: 330 },
+          { el: document.getElementById('uiAccount'), delay: 410 },
+          { el: document.getElementById('prevBtn'), delay: 490 },
+          { el: document.getElementById('shopNowBtn'), delay: 570 },
+          { el: document.getElementById('nextBtn'), delay: 650 },
+        ];
+
+        uiSequence.forEach(({ el, delay }) => {
+          if (!el) return;
+          const anim = el.animate(
+            [
+              { opacity: 0, translate: '0 14px' },
+              { opacity: 1, translate: '0 0' },
+            ],
+            { duration: 1000, delay, easing: ease, fill: 'both' }
+          );
+          anim.onfinish = () => {
+            el.classList.remove('reveal-hidden');
+            el.style.opacity = '1';
+            el.style.translate = '0 0';
+            anim.cancel();
+          };
+        });
+
+        setTimeout(finishOpeningImmediately, 1700);
+      }
+
+      // Controls
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          markInteraction();
+          const idx = Number(btn.dataset.index);
+          goToFlavour(idx);
+        });
+      });
+
+      prevBtn.addEventListener('click', () => {
+        markInteraction();
+        goToFlavour(currentIndex - 1, -1);
+      });
+
+      nextBtn.addEventListener('click', () => {
+        markInteraction();
+        goToFlavour(currentIndex + 1, 1);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+          markInteraction();
+          goToFlavour(currentIndex - 1, -1);
+        } else if (e.key === 'ArrowRight') {
+          markInteraction();
+          goToFlavour(currentIndex + 1, 1);
+        }
+      });
+
+      // Swipe / Drag
+      let swipeStart = null;
+      stage.addEventListener('pointerdown', (e) => {
+        swipeStart = { x: e.clientX, y: e.clientY };
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!swipeStart) return;
+        const dx = e.clientX - swipeStart.x;
+        const dy = e.clientY - swipeStart.y;
+        swipeStart = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+          markInteraction();
+          if (dx < 0) {
+            goToFlavour(currentIndex + 1, 1);
+          } else {
+            goToFlavour(currentIndex - 1, -1);
+          }
+        }
+      });
+
+      // Prevent dummy # links from navigating or scrolling iframe
+      document.querySelectorAll('#ui a[href="#"]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          markInteraction();
+        });
+      });
+
+      // Autoplay every 2600ms when visible & idle >= 6000ms
+      setInterval(() => {
+        if (document.hidden || transitioning) return;
+        if (performance.now() - lastInteraction < 6000) return;
+        goToFlavour(currentIndex + 1, 1);
+      }, 2600);
+
+      // Initial layout + opening sequence + 3s failsafe
+      layoutAll();
+      window.addEventListener('resize', layoutAll);
+
+      const failsafeTimer = setTimeout(finishOpeningImmediately, 3000);
+      document.fonts.ready.then(() => {
+        clearTimeout(failsafeTimer);
+        layoutAll();
+        runOpeningSequence();
+      });
+    })();
+  </script>
+</body>
+</html>

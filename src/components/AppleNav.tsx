@@ -28,6 +28,7 @@ const MENU_DATA: Record<string, SubmenuData> = {
       { label: '🌾 Oatmeal Raisin', slug: 'oatmeal-raisin', action: 'cookie' },
     ],
     shopOrGuides: [
+      { label: '🥣 Poke Pal · Arma tu Bowl', hash: '#/pokepal', action: 'hash' },
       { label: '🍦 Melto 3D · Conos Helado', hash: '#/melto', action: 'hash' },
       { label: '⚡ Stride 3D · Barras Proteína', hash: '#/stride', action: 'hash' },
       { label: '🍊 SUNFIZZ 3D · Sodas de Fruta', hash: '#/sunfizz', action: 'hash' },
@@ -75,6 +76,8 @@ const MENU_DATA: Record<string, SubmenuData> = {
     col2Title: 'Mundos & Cápsulas',
     col3Title: 'Estudio Angelica Proyect',
     explore: [
+      { label: '💿 Record Wall · Estante de Vinilos', hash: '#/recordwall', action: 'hash' },
+      { label: '🥣 Poke Pal (Arma tu Bowl)', hash: '#/pokepal', action: 'hash' },
       { label: '🍦 Melto 3D (Conos Helado)', hash: '#/melto', action: 'hash' },
       { label: '⚡ Stride 3D (Barras de Proteína)', hash: '#/stride', action: 'hash' },
       { label: '🍊 SUNFIZZ 3D (Sodas en Vidrio)', hash: '#/sunfizz', action: 'hash' },
@@ -110,6 +113,8 @@ const NAV_ITEMS = [
 const SEARCH_SHORTCUTS: { label: string; hash?: string; slug?: string }[] = [
   { label: 'Chocolate Chip Cookie', slug: 'chocolate-chip' },
   { label: 'Red Velvet Cookie', slug: 'red-velvet' },
+  { label: 'Record Wall (Estante de Vinilos)', hash: '#/recordwall' },
+  { label: 'Poke Pal (Arma tu Bowl)', hash: '#/pokepal' },
   { label: 'Melto 3D (Conos Helado)', hash: '#/melto' },
   { label: 'Stride 3D (Barras Proteína)', hash: '#/stride' },
   { label: 'SUNFIZZ 3D (Sodas de Fruta)', hash: '#/sunfizz' },
@@ -461,7 +466,9 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                           }
                         }}
                         className={`text-left text-[20px] font-semibold tracking-tight leading-snug block transition-colors cursor-pointer ${
-                          link.label.includes('Melto')
+                          link.label.includes('Poke Pal')
+                            ? 'text-[#f2766a] hover:text-white font-bold'
+                            : link.label.includes('Melto')
                             ? 'text-[#f8cdd6] hover:text-white font-bold'
                             : link.label.includes('Stride')
                             ? 'text-[#dfd6ee] hover:text-white font-bold'
@@ -516,7 +523,9 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                             }
                           }}
                           className={`text-left text-[14px] font-medium block transition-colors cursor-pointer ${
-                            link.label.includes('Melto')
+                            link.label.includes('Poke Pal')
+                              ? 'text-[#f2766a] hover:text-white font-medium'
+                              : link.label.includes('Melto')
                               ? 'text-[#f8cdd6] hover:text-white font-medium'
                               : link.label.includes('Stride')
                               ? 'text-[#dfd6ee] hover:text-white font-medium'
@@ -745,6 +754,20 @@ export const AppleNav: React.FC<AppleNavProps> = ({
                     className="w-full py-3 rounded-xl bg-amber-600/15 text-amber-200 border border-amber-500/35 text-sm font-medium flex items-center justify-center gap-2"
                   >
                     <span>🌾 Oatmeal Raisin</span>
+                  </a>
+                  <a
+                    href="#/recordwall"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-white/10 text-white border border-white/25 text-sm font-semibold flex items-center justify-center gap-2"
+                  >
+                    <span>💿 Record Wall · Vinilos</span>
+                  </a>
+                  <a
+                    href="#/pokepal"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-[#0d6a6e]/30 text-[#d5efec] border border-[#f2766a]/50 text-sm font-semibold flex items-center justify-center gap-2"
+                  >
+                    <span>🥣 Poke Pal · Arma tu Bowl</span>
                   </a>
                   <a
                     href="#/melto"

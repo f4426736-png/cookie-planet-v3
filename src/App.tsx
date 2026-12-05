@@ -23,6 +23,9 @@ import { MaisonEditModal } from './components/MaisonEditModal';
 import { SunfizzModal } from './components/SunfizzModal';
 import { StrideModal } from './components/StrideModal';
 import { MeltoModal } from './components/MeltoModal';
+import { PokePalModal } from './components/PokePalModal';
+import { BlendySection } from './components/BlendySection';
+import { RecordWallModal } from './components/RecordWallModal';
 
 // Cloudinary streaming optimizado para web background:
 // w_1280 (720p es ideal para fondos fluidos sin saturar buffer ni memoria)
@@ -473,6 +476,34 @@ export default function App() {
     );
   }
 
+  // If user navigated to Poke Pal internal window
+  if (currentHash === '#/pokepal' || currentHash === '#pokepal') {
+    return (
+      <PokePalModal
+        isOpen={true}
+        onClose={() => {
+          window.location.hash = '';
+          setCurrentHash('');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
+    );
+  }
+
+  // If user navigated to Record Wall internal window
+  if (currentHash === '#/recordwall' || currentHash === '#recordwall') {
+    return (
+      <RecordWallModal
+        isOpen={true}
+        onClose={() => {
+          window.location.hash = '';
+          setCurrentHash('');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
+    );
+  }
+
   // If user navigated to Maison Edit — Build Your Look internal window
   if (currentHash === '#/maison-edit' || currentHash === '#maison-edit') {
     return (
@@ -747,6 +778,13 @@ export default function App() {
             >
               <span className="text-[11px] font-semibold text-[#f8cdd6]">Melto 3D</span>
             </a>
+
+            <a
+              href="#/recordwall"
+              className="liquid-glass group flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 hover:border-white/60 transition-all cursor-pointer shadow-2xl"
+            >
+              <span className="text-[11px] font-semibold text-white">Record Wall</span>
+            </a>
           </div>
 
           {/* Botón de Pausa / Play */}
@@ -792,6 +830,9 @@ export default function App() {
           }}
           onOrderClick={() => setModalOpen(true)}
         />
+
+        {/* Nueva Sección: Blendy Flavour Slider Hero */}
+        <BlendySection />
 
         {/* Testimonial Carousel */}
         <TestimonialCarousel />
